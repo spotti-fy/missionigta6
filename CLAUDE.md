@@ -6,7 +6,7 @@ Always read /docs/PLAN.md and the relevant sections of /docs/SPEC.md before work
 - Vite + React + TypeScript + Tailwind (v4, @tailwindcss/vite) + lucide-react + react-router
 - Backend: Supabase (auth, Postgres, storage, realtime) via @supabase/supabase-js
 - Map: MapLibre GL + OpenFreeMap; geocoding: Photon. No paid APIs, no map API keys.
-- Builds to static files in dist/ (deployed on cPanel).
+- Builds to static files in dist/ (deployed on Cloudflare Pages via its GitHub integration, see docs/DEPLOY.md; the spec still says cPanel, the user changed it).
 - UI language: Italian. Mobile-first.
 
 ## Commands

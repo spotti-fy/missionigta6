@@ -1,0 +1,9 @@
+# Cloudflare Pages: intestazioni HTTP (Fase 8)
+# I file in /assets/ hanno l'hash nel nome: si possono tenere in cache per sempre.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=()
