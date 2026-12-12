@@ -7,17 +7,17 @@ interface Props {
   distance?: string
   tag?: string
   preview?: boolean
-  /** Posizione del pin nel contenitore, in percentuale */
-  x: number
-  y: number
 }
 
-/** Pin attivo con la MissionCard affiancata (popup). Solo per l'anteprima della Fase 1. */
-export default function PinWithCard({ mission, distance, tag, preview, x, y }: Props) {
+/** Offset per allineare la punta del pin alla coordinata (pin largo 72px, punta a 52px dall'alto). */
+export const PIN_OFFSET: [number, number] = [-36, -52]
+
+/** Pin attivo con la MissionCard affiancata (popup). */
+export default function PinWithCard({ mission, distance, tag, preview }: Props) {
   return (
-    <div className="absolute z-10 flex items-start gap-1" style={{ left: `${x}%`, top: `${y}%`, transform: 'translate(-36px, -56px)' }}>
+    <div className="flex items-start gap-1">
       <MissionPin category={mission.category} status={mission.status} active distance={distance} />
-      <MissionCard mission={mission} variant="map" tag={tag} preview={preview} className="mt-2" />
+      <MissionCard mission={mission} variant="map" tag={tag} preview={preview} className="animate-pop-in mt-2" />
     </div>
   )
 }

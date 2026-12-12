@@ -1,7 +1,12 @@
 import { Check, Navigation } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import SplitLayout from '../components/layout/SplitLayout'
-import MapPlaceholder from '../components/map/MapPlaceholder'
+import MissionMap from '../components/map/MissionMap'
+import MapMarker from '../components/map/MapMarker'
+import { PIN_OFFSET } from '../components/map/PinWithCard'
+import { useUserLocation } from '../hooks/useUserLocation'
+import { distanceMeters } from '../services/mapService'
+import { formatDistance } from '../lib/missionText'
 import MissionPin from '../components/map/MissionPin'
 import MissionCard from '../components/mission/MissionCard'
 import Button from '../components/ui/Button'
@@ -11,6 +16,7 @@ import { findMockMission } from '../data/mockMissions'
 export default function MissionPage() {
   const { slug } = useParams()
   const mission = findMockMission(slug)
+  const { location } = useUserLocation()
 
   if (!mission) {
     return (
@@ -24,12 +30,14 @@ export default function MissionPage() {
     )
   }
 
+  const distance = location ? formatDistance(distanceMeters(location, mission)) : undefined
   const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mission.lat},${mission.lng}`
 
   const panel = (
     <>
       <p className="field-label mb-3">Missione per {mission.forLabel}</p>
       <MissionCard mission={mission} variant="large" />
+      {distance && <p className="mt-2 text-sm text-muted">A {distance} da te</p>}
       <a
         href={mapsUrl}
         target="_blank"
@@ -43,11 +51,11 @@ export default function MissionPage() {
   )
 
   const map = (
-    <MapPlaceholder>
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <MissionPin category={mission.category} status={mission.status} active distance="1,1 km" />
-      </div>
-    </MapPlaceholder>
+    <MissionMap center={mission} zoom={15}>
+      <MapMarker position={mission} offset={PIN_OFFSET} label={mission.title}>
+        <MissionPin category={mission.category} status={mission.status} active distance={distance} />
+      </MapMarker>
+    </MissionMap>
   )
 
   return (

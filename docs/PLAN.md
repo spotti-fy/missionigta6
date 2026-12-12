@@ -28,16 +28,16 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] Commit "Fase 1: Fondamenta"
 
 ## FASE 2 — Mappa reale (§3)
-- [ ] MapLibre GL + OpenFreeMap (style liberty), attribution "OpenFreeMap © OpenStreetMap" visibile
-- [ ] Restyle GTA a runtime: acqua #29a3d0, terra #e6e9ef, edifici più scuri, parchi #8fc98a, strade principali crema, label con alone bianco, POI nascosti
-- [ ] Centro: geolocalizzazione o Roma (41.8986, 12.4768), zoom 13
-- [ ] Overlay "TOCCA LA MAPPA PER METTERE IL PIN"
-- [ ] Tap/click mette o sposta il pin + reverse geocoding
-- [ ] Marker HTML custom: goccia navy, bordo bianco, icona categoria rosa, badge cuore, anello tratteggiato rotante (off con reduced-motion); compiuta grigio, fallita rosso
-- [ ] MissionCard popup accanto al pin attivo; distanza sotto il pin ("1,1 km")
-- [ ] Ricerca Photon con debounce 300ms, bias sul centro mappa, dropdown nome + città, flyTo + pin; errori → toast
-- [ ] Provider dietro src/services/mapService.ts e geocodeService.ts
-- [ ] Skeleton di caricamento mappa
+- [x] MapLibre GL + OpenFreeMap (style liberty), attribution "OpenFreeMap © OpenStreetMap" visibile
+- [x] Restyle GTA a runtime: acqua #29a3d0, terra #e6e9ef, edifici più scuri, parchi #8fc98a, strade principali crema, label con alone bianco, POI nascosti
+- [x] Centro: geolocalizzazione o Roma (41.8986, 12.4768), zoom 13
+- [x] Overlay "TOCCA LA MAPPA PER METTERE IL PIN"
+- [x] Tap/click mette o sposta il pin + reverse geocoding
+- [x] Marker HTML custom: goccia navy, bordo bianco, icona categoria rosa, badge cuore, anello tratteggiato rotante (off con reduced-motion); compiuta grigio, fallita rosso
+- [x] MissionCard popup accanto al pin attivo; distanza sotto il pin ("1,1 km")
+- [x] Ricerca Photon con debounce 300ms, bias sul centro mappa, dropdown nome + città, flyTo + pin; errori → toast
+- [x] Provider dietro src/services/mapService.ts e geocodeService.ts
+- [x] Skeleton di caricamento mappa
 
 ## FASE 3 — Backend e login (§9, §10)
 - [ ] .env.local (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) in .gitignore + .env.example
@@ -110,6 +110,12 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - La riga piccola rosa della MissionCard mostra la categoria (il modello dati non ha un "nome missione" separato dal titolo).
 - Stato 'open' mostrato come "In attesa"; "Anteprima" per la missione non ancora salvata (prop preview).
 - In Fase 1 l'area mappa è un placeholder stilizzato (griglia + pin finto + MissionCard) che verrà sostituito da MapLibre in Fase 2.
+
+- Fase 2: MapLibre v6 richiede il worker separato: `maplibre-gl-worker.mjs` viene importato con `?url` e passato a `setWorkerUrl` (mapService). In Fase 8 il .htaccess deve servire `.mjs` come JavaScript (`AddType text/javascript .mjs`).
+- Fase 2: il CSS di MapLibre imposta `position: relative` su `.maplibregl-map`, quindi il contenitore della mappa usa uno stile inline `position:absolute; inset:0`.
+- Fase 2: tiles OpenFreeMap e Photon non sono raggiungibili dall'ambiente di sviluppo cloud; la mappa, il restyle, i pin, la ricerca e il reverse geocoding sono stati verificati in Playwright con risposte simulate. Da verificare dal vivo sul computer dell'utente.
+- Fase 2: i marker sono componenti React montati con createPortal dentro l'elemento HTML del marker MapLibre (MapMarker). Il pin attivo mostra la MissionCard accanto; su schermi stretti la mappa si sposta per tenerla visibile.
+- Fase 2: le missioni finte sono mostrate come pin sulla mappa (Missioni e Globale); cliccando un pin o una riga si apre la card.
 
 ## Extra requests
 - (nessuna per ora)

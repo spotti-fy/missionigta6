@@ -20,7 +20,7 @@ const STYLES: Record<
   { box: string; kicker: string; title: string; body: string; footer: string; heart: number; badge: 'md' | 'lg' | 'xl'; tag: string }
 > = {
   map: {
-    box: 'w-[min(300px,calc(100vw-48px))] p-3.5 shadow-[0_10px_30px_rgba(10,14,30,0.45)]',
+    box: 'w-[min(300px,calc(100vw-110px))] p-3.5 shadow-[0_10px_30px_rgba(10,14,30,0.45)]',
     kicker: 'text-[0.72rem]',
     title: 'text-[1.6rem]',
     body: 'text-sm',
