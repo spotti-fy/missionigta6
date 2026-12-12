@@ -3,7 +3,7 @@ import TabLink from './TabLink'
 import UserChip from './UserChip'
 
 interface Props {
-  globalCount: number
+  globalCount: number | null
 }
 
 /** Top bar navy full width: tab centrate + chip utente a destra (§2). */
@@ -15,7 +15,7 @@ export default function TopBar({ globalCount }: Props) {
           Missioni
         </TabLink>
         <TabLink to="/globale" icon={<Globe size={16} className="sm:size-5" aria-hidden />}>
-          Globale ({globalCount})
+          Globale{globalCount !== null && ` (${globalCount})`}
         </TabLink>
         <TabLink to="/fotocamera" icon={<Camera size={16} className="sm:size-5" aria-hidden />}>
           Fotocamera

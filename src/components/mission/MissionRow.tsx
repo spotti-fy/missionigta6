@@ -10,6 +10,8 @@ interface Props {
   active?: boolean
   /** Azioni a destra (modifica, elimina…) */
   actions?: ReactNode
+  /** Seconda riga (default: luogo) */
+  subtitle?: string
 }
 
 const STATUS_COLOR = {
@@ -20,7 +22,7 @@ const STATUS_COLOR = {
 }
 
 /** Riga lista missioni: icona categoria, titolo, luogo, cuori, stato. */
-export default function MissionRow({ mission, onClick, active, actions }: Props) {
+export default function MissionRow({ mission, onClick, active, actions, subtitle }: Props) {
   const Icon = getCategory(mission.category).icon
   return (
     <div className={`flex items-stretch rounded-sm border bg-navy-700 ${active ? 'border-pink' : 'border-line hover:border-pink/60'}`}>
@@ -30,7 +32,7 @@ export default function MissionRow({ mission, onClick, active, actions }: Props)
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-display text-lg font-bold uppercase leading-tight tracking-[0.02em]">{mission.title}</span>
-          <span className="block truncate text-xs text-muted">{mission.placeName}</span>
+          <span className="block truncate text-xs text-muted">{subtitle ?? mission.placeName}</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-0.5">
           <Hearts count={mission.reward} size={11} withPlus={false} />

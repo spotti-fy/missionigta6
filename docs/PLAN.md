@@ -73,10 +73,10 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] (extra) Lista "Missioni per me": missioni assegnate al mio account dal campo PER
 
 ## FASE 6 — Tab Globale (§7)
-- [ ] Mappa + lista missioni pubbliche, conteggio nella tab
-- [ ] Pin clusterizzati, più recenti prima, chip filtro categoria, "Vicino a me" (5 km)
-- [ ] Solo nickname, mai email; bottone "Segnala"
-- [ ] Coordinate arrotondate ~100 m, solo nome luogo
+- [x] Mappa + lista missioni pubbliche, conteggio nella tab
+- [x] Pin clusterizzati, più recenti prima, chip filtro categoria, "Vicino a me" (5 km)
+- [x] Solo nickname, mai email; bottone "Segnala"
+- [x] Coordinate arrotondate ~100 m, solo nome luogo
 
 ## FASE 7 — Tab Fotocamera (§8)
 - [ ] Scelta missione o "Missione personalizzata"
@@ -137,6 +137,8 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 5: overlay montati fuori da #root (portal) così il filtro grigio di WASTED non li tocca; suono sintetizzato con Web Audio, spento di default (toggle "Suono" nella pagina missione, salvato nel browser).
 - Fase 5: realtime su tre canali: creatore (creator_id=eq.me, toast + ricarica Le mie missioni), destinatario (assignee_id=eq.me, nuove missioni per me) e pagina missione (id=eq.<id>). "APRI IN MAPPE" usa Apple Mappe su iPhone/iPad, Google Maps altrove, con link all'altra.
 - Fase 5: testato in Playwright con Supabase simulato (anonimo → accedi per accettare; accetta → compiuta con foto → overlay; accetta → fallita → WASTED). Realtime non verificabile dall'ambiente cloud.
+- Fase 6: migration `004_public_missions.sql`: la policy SELECT non include più le missioni pubbliche (esponeva le coordinate esatte); il tab Globale legge solo da RPC `list_public_missions` (lat/lng arrotondate a 3 decimali ≈ 100 m, nickname, niente slug né id utenti) e `count_public_missions`. Segnalazioni con RPC `report_mission` (una per utente); una missione con 3 segnalazioni sparisce da Globale.
+- Fase 6: cluster con supercluster sui marker HTML (ricalcolati a fine pan/zoom); clic sul cluster = zoom. "Vicino a me" = entro 5 km dalla posizione del browser.
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.

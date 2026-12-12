@@ -176,3 +176,30 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
   return 2 * R * Math.asin(Math.sqrt(h))
 }
+
+export interface ViewState {
+  /** [ovest, sud, est, nord] */
+  bounds: [number, number, number, number]
+  zoom: number
+}
+
+export function getView(map: MapInstance): ViewState {
+  const b = map.getBounds()
+  return { bounds: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom: map.getZoom() }
+}
+
+/** Notifica quando la vista cambia (fine pan/zoom). Ritorna la funzione per smettere. */
+export function onViewChange(map: MapInstance, cb: (v: ViewState) => void): () => void {
+  const handler = () => cb(getView(map))
+  map.on('moveend', handler)
+  if (map.loaded()) handler()
+  else map.once('load', handler)
+  return () => {
+    map.off('moveend', handler)
+  }
+}
+
+export function easeToZoom(map: MapInstance, p: LatLng, zoom: number): void {
+  if (prefersReducedMotion()) map.jumpTo({ center: [p.lng, p.lat], zoom })
+  else map.easeTo({ center: [p.lng, p.lat], zoom, duration: 500 })
+}
