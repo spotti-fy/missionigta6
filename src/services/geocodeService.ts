@@ -2,6 +2,11 @@
 import type { LatLng } from './mapService'
 
 const BASE = 'https://photon.komoot.io'
+/**
+ * Il server pubblico di Photon accetta solo lang = default, en, de, fr: con 'it' risponde 400.
+ * 'default' usa i nomi locali, quindi in Italia restano in italiano.
+ */
+const PHOTON_LANG = 'default'
 
 export interface Place {
   id: string
@@ -65,7 +70,7 @@ async function get(url: string, signal?: AbortSignal): Promise<PhotonFeature[]> 
 export async function searchPlaces(query: string, bias?: LatLng, signal?: AbortSignal): Promise<Place[]> {
   const q = query.trim()
   if (q.length < 2) return []
-  const params = new URLSearchParams({ q, lang: 'it', limit: '6' })
+  const params = new URLSearchParams({ q, lang: PHOTON_LANG, limit: '6' })
   if (bias) {
     params.set('lat', bias.lat.toFixed(5))
     params.set('lon', bias.lng.toFixed(5))
@@ -76,7 +81,7 @@ export async function searchPlaces(query: string, bias?: LatLng, signal?: AbortS
 
 /** Nome leggibile del punto toccato sulla mappa, es. "Via Roma, Sesto San Giovanni". */
 export async function reverseGeocode(p: LatLng, signal?: AbortSignal): Promise<string | null> {
-  const params = new URLSearchParams({ lat: p.lat.toFixed(6), lon: p.lng.toFixed(6), lang: 'it', limit: '1' })
+  const params = new URLSearchParams({ lat: p.lat.toFixed(6), lon: p.lng.toFixed(6), lang: PHOTON_LANG, limit: '1' })
   const features = await get(`${BASE}/reverse?${params}`, signal)
   if (!features[0]) return null
   const place = toPlace(features[0], 0)
