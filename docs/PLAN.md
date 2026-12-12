@@ -88,12 +88,12 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] Fotocamera negata → toast
 - [x] Extra: "USA COME PROVA" (sono il destinatario e la missione è accettata) → pagina missione con la conferma già pronta con lo scatto
 
-## FASE 8 — Deploy (§12) → Cloudflare Pages (cambio richiesto il 2026-12-12)
+## FASE 8 — Deploy (§12) → Cloudflare (Worker con file statici, cambio richiesto il 2026-12-12)
 - [x] Repo già su GitHub (spotti-fy/missionigta6), push su main a ogni fase
-- [x] Pubblicazione automatica: integrazione Git di Cloudflare Pages (build a ogni push su main) al posto di GitHub Actions + FTP
-- [x] Fallback SPA (nativo di Pages: nessun 404.html) + public/_headers + .nvmrc (Node 22), base path "/"
-- [x] Checklist italiana in docs/DEPLOY.md: progetto Pages, variabili VITE_ in Cloudflare, Supabase URL Configuration
-- [ ] Verifica dal vivo sull'indirizzo pages.dev (la fa l'utente: Cloudflare e Supabase non sono raggiungibili dall'ambiente cloud)
+- [x] Pubblicazione automatica: Workers Builds collegato al repo (build a ogni push su main, `npm run build` + `npx wrangler deploy`) al posto di GitHub Actions + FTP
+- [x] wrangler.jsonc (assets ./dist, not_found_handling single-page-application) + public/_headers + .nvmrc (Node 22), base path "/"
+- [x] Checklist italiana in docs/DEPLOY.md: impostazioni build del Worker, token API, variabili VITE_, Supabase URL Configuration
+- [ ] Verifica dal vivo sull'indirizzo workers.dev (la fa l'utente: Cloudflare e Supabase non sono raggiungibili dall'ambiente cloud)
 
 ## FASE 9 — Rifinitura e controllo finale (§11)
 - [ ] 375px senza scroll orizzontale, input 16px
@@ -144,7 +144,7 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 7: lo scatto è ridisegnato su canvas (lib/drawCard.ts: card e banner), non è uno screenshot del DOM; il banner live usa la stessa funzione, così anteprima e foto coincidono. Fotogramma ritagliato alle proporzioni dell'area foto (come object-cover), max 1920 px; frontale specchiata come nell'anteprima; WASTED = grigio calcolato a mano (ctx.filter non c'è su tutti i Safari). Sul video la card si riduce (≤ 62% larghezza / 42% altezza dell'area) per lasciare spazio al banner; si trascina con dito, mouse o frecce.
 - Fase 7: MODIFICA cambia titolo, nota, luogo e cuori solo per la foto (la missione salvata non cambia). ?missione=slug preseleziona la missione e la modalità MISSIONE COMPIUTA. "Usa come prova" passa il file in memoria (lib/proofHandoff.ts) a /m/slug?prova=1. Nessun upload dalla Fotocamera. Testato in Playwright con fotocamera finta di Chromium, file dal dispositivo e permesso negato.
 - Fase 7: su schermi sotto 400 px le icone dei tab nella barra in alto sono nascoste (con il contatore Globale le tab finivano sotto il chip utente).
-- Fase 8: hosting cambiato da cPanel/FTP a Cloudflare Pages su richiesta dell'utente (2026-12-12): gratis, HTTPS automatico, build dal repo GitHub. Niente workflow GitHub Actions né .htaccess. Le variabili VITE_SUPABASE_* stanno nelle impostazioni del progetto Pages (lette solo in build). Nessun file _redirects: Pages fa già il fallback a index.html quando manca un 404.html (una regola /* /index.html 200 è superflua).
+- Fase 8: hosting cambiato da cPanel/FTP a Cloudflare Pages su richiesta dell'utente (2026-12-12): gratis, HTTPS automatico, build dal repo GitHub. Niente workflow GitHub Actions né .htaccess. Le variabili VITE_SUPABASE_* stanno nelle impostazioni del progetto Pages (lette solo in build). L'utente ha creato il progetto come Worker (Workers Builds, ora proposto da Cloudflare per i nuovi progetti Git): aggiunto wrangler.jsonc con soli file statici e fallback SPA; il nome `missionigta6` deve coincidere con quello del Worker.
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.

@@ -1,0 +1,11 @@
+// Cloudflare Workers (solo file statici): pubblica dist/ dopo `npm run build`.
+// Il nome deve coincidere con quello del Worker nella dashboard Cloudflare.
+{
+  "name": "missionigta6",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist/",
+    // percorsi come /m/abc123 o /globale servono index.html (app React)
+    "not_found_handling": "single-page-application"
+  }
+}
