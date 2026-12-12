@@ -19,7 +19,7 @@ export default function Button({ variant = 'primary', icon, block, className = '
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 font-display text-lg font-bold uppercase tracking-[0.06em] transition-colors ${VARIANTS[variant]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-4 font-display text-lg font-bold uppercase tracking-[0.06em] transition-colors ${VARIANTS[variant]} ${block ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {icon}

@@ -129,11 +129,91 @@ export async function listMyMissions(userId: string): Promise<Mission[]> {
   return (data as unknown as MissionRow[]).map(rowToMission)
 }
 
-/** Missione da link condiviso (RPC, funziona senza login). */
-export async function getMissionBySlug(slug: string): Promise<Mission | null> {
+export interface SharedMission {
+  mission: Mission
+  hasAssignee: boolean
+  isCreator: boolean
+  isAssignee: boolean
+}
+
+/** Missione da link condiviso (RPC, funziona senza login): solo i campi della card + chi sono io. */
+export async function getMissionBySlug(slug: string): Promise<SharedMission | null> {
   const { data, error } = await requireSupabase().rpc('get_mission_by_slug', { p_slug: slug })
   if (error) throw error
-  const r = (Array.isArray(data) ? data[0] : data) as (Omit<MissionRow, 'creator_id' | 'creator'> & { sender_name: string }) | undefined
+  type Row = Omit<MissionRow, 'creator_id' | 'creator'> & {
+    sender_name: string
+    has_assignee: boolean
+    is_creator: boolean
+    is_assignee: boolean
+    assignee_nickname: string | null
+  }
+  const r = (Array.isArray(data) ? data[0] : data) as Row | undefined
   if (!r) return null
-  return rowToMission({ ...r, creator_id: '' })
+  const mission = rowToMission({ ...r, creator_id: '', assignee: { nickname: r.assignee_nickname } })
+  return { mission, hasAssignee: r.has_assignee, isCreator: r.is_creator, isAssignee: r.is_assignee }
+}
+
+function rpcMessage(e: { message?: string }): Error {
+  return new Error(e.message || 'Operazione non riuscita')
+}
+
+export async function acceptMission(slug: string): Promise<void> {
+  const { error } = await requireSupabase().rpc('accept_mission', { p_slug: slug })
+  if (error) throw rpcMessage(error)
+}
+
+export async function finishMission(slug: string, status: 'completed' | 'failed', proofPath?: string | null): Promise<void> {
+  const { error } = await requireSupabase().rpc('finish_mission', { p_slug: slug, p_status: status, p_proof_path: proofPath ?? null })
+  if (error) throw rpcMessage(error)
+}
+
+/** Percorso della foto prova (visibile solo a creatore e destinatario grazie alle RLS). */
+export async function getProofPath(missionId: string): Promise<string | null> {
+  const { data, error } = await requireSupabase().from('missions').select('proof_photo_path').eq('id', missionId).maybeSingle()
+  if (error) return null
+  return (data?.proof_photo_path as string | null) ?? null
+}
+
+/** Missioni assegnate al mio account (scelto nel campo PER o accettate da me). */
+export async function listAssignedToMe(userId: string): Promise<Mission[]> {
+  const { data, error } = await requireSupabase()
+    .from('missions')
+    .select(SELECT)
+    .eq('assignee_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data as unknown as MissionRow[]).map(rowToMission)
+}
+
+export interface MissionChange {
+  id: string
+  slug: string
+  title: string
+  status: MissionStatus
+  assigneeId: string | null
+}
+
+/**
+ * Realtime: notifica i cambi delle missioni che soddisfano il filtro (es. creator_id=eq.<id>).
+ * Ritorna la funzione per disiscriversi.
+ */
+export function subscribeMissionChanges(
+  channelName: string,
+  filter: string,
+  onChange: (c: MissionChange, event: 'INSERT' | 'UPDATE') => void,
+  events: 'UPDATE' | '*' = 'UPDATE',
+): () => void {
+  const sb = requireSupabase()
+  const channel = sb
+    .channel(channelName)
+    .on('postgres_changes', { event: events, schema: 'public', table: 'missions', filter }, (payload) => {
+      if (payload.eventType === 'DELETE') return
+      const r = payload.new as { id: string; slug: string; title: string; status: MissionStatus; assignee_id: string | null }
+      onChange({ id: r.id, slug: r.slug, title: r.title, status: r.status, assigneeId: r.assignee_id }, payload.eventType)
+    })
+    .subscribe()
+  return () => {
+    sb.removeChannel(channel)
+  }
 }

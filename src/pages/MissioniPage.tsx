@@ -15,6 +15,8 @@ import NewMissionMenu from '../components/mission/NewMissionMenu'
 import SenderNameEditor from '../components/mission/SenderNameEditor'
 import VisibilityToggle from '../components/mission/VisibilityToggle'
 import MyMissions from '../components/mission/MyMissions'
+import ForMeList from '../components/mission/ForMeList'
+import { useAssignedMissions } from '../hooks/useAssignedMissions'
 import CategoryPicker from '../components/form/CategoryPicker'
 import NoteButton from '../components/form/NoteButton'
 import NoteField from '../components/form/NoteField'
@@ -32,7 +34,7 @@ import { useSenderName } from '../hooks/useSenderName'
 import { useUserLocation } from '../hooks/useUserLocation'
 import { GeocodeError, reverseGeocode } from '../services/geocodeService'
 import { distanceMeters, flyTo, getCenter, type LatLng, type MapInstance } from '../services/mapService'
-import { FOR_MAX, NOTE_MAX, TITLE_MAX, createMission, deleteMission, updateMission, type MissionInput } from '../services/missionService'
+import { FOR_MAX, NOTE_MAX, TITLE_MAX, createMission, deleteMission, subscribeMissionChanges, updateMission, type MissionInput } from '../services/missionService'
 import { formatDistance } from '../lib/missionText'
 import { shareMission } from '../lib/share'
 import type { Mission } from '../types/mission'
@@ -54,7 +56,33 @@ export default function MissioniPage() {
   const navigate = useNavigate()
   const { location } = useUserLocation()
   const { user, nickname } = useAuth()
-  const { missions, setMissions, loading } = useMyMissions(user?.id, (m) => toast(m, 'error'))
+  const { missions, setMissions, loading, reload } = useMyMissions(user?.id, (m) => toast(m, 'error'))
+  const forMe = useAssignedMissions(user?.id)
+  const reloadForMe = forMe.reload
+
+  // Realtime: chi crea vede subito quando la missione viene accettata / compiuta / fallita
+  useEffect(() => {
+    if (!user) return
+    return subscribeMissionChanges(`creator-${user.id}`, `creator_id=eq.${user.id}`, (c) => {
+      const verb = { open: 'è di nuovo aperta', accepted: 'è stata accettata', completed: 'è stata compiuta! ♥', failed: 'è fallita' }[c.status]
+      toast(`«${c.title}» ${verb}`, c.status === 'failed' ? 'error' : 'success')
+      reload()
+    })
+  }, [user, toast, reload])
+
+  // Realtime: nuove missioni assegnate a me
+  useEffect(() => {
+    if (!user) return
+    return subscribeMissionChanges(
+      `assignee-${user.id}`,
+      `assignee_id=eq.${user.id}`,
+      (c, event) => {
+        if (event === 'INSERT') toast(`Nuova missione per te: «${c.title}»`, 'success')
+        reloadForMe()
+      },
+      '*',
+    )
+  }, [user, toast, reloadForMe])
 
   const senderName = senderOverride || nickname || 'Tu'
   const canShare = Boolean(draft.pin && draft.title.trim() && !draft.pin.resolving)
@@ -250,6 +278,8 @@ export default function MissioniPage() {
 
         {draft.showNote && <NoteField value={draft.note} onChange={(note) => update({ note })} maxLength={NOTE_MAX} />}
       </div>
+
+      {user && <ForMeList missions={forMe.missions} loading={forMe.loading} />}
 
       <MyMissions
         ref={listRef}

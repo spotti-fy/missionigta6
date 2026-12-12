@@ -64,13 +64,13 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] Empty state italiano
 
 ## FASE 5 — Ricevere una missione (§6)
-- [ ] /m/{slug} visibile senza login: mappa sul pin, card large, distanza, "APRI IN MAPPE"
-- [ ] "ACCETTA MISSIONE" (login richiesto) → accepted
-- [ ] "MISSIONE COMPIUTA" con foto prova opzionale (upload o Fotocamera precaricata)
-- [ ] Overlay MISSIONE COMPIUTA oro, ombra nera netta, "+♥♥♥ RISPETTO", scale-in ~2.5s, suono off di default
-- [ ] "HO FALLITO" → overlay WASTED rosso con sfondo desaturato
-- [ ] Realtime: il creatore vede i cambi stato con toast
-- [ ] (extra) Lista "Missioni per me": missioni assegnate al mio account dal campo PER
+- [x] /m/{slug} visibile senza login: mappa sul pin, card large, distanza, "APRI IN MAPPE"
+- [x] "ACCETTA MISSIONE" (login richiesto) → accepted
+- [x] "MISSIONE COMPIUTA" con foto prova opzionale (upload o Fotocamera precaricata)
+- [x] Overlay MISSIONE COMPIUTA oro, ombra nera netta, "+♥♥♥ RISPETTO", scale-in ~2.5s, suono off di default
+- [x] "HO FALLITO" → overlay WASTED rosso con sfondo desaturato
+- [x] Realtime: il creatore vede i cambi stato con toast
+- [x] (extra) Lista "Missioni per me": missioni assegnate al mio account dal campo PER
 
 ## FASE 6 — Tab Globale (§7)
 - [ ] Mappa + lista missioni pubbliche, conteggio nella tab
@@ -133,6 +133,10 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fix ricerca: il Photon pubblico rifiuta `lang=it` (accetta solo default/en/de/fr, risponde 400) → usiamo `lang=default`, cioè i nomi locali (italiano in Italia). Vale per ricerca e reverse.
 - Ricerca più precisa: Photon con bias forte sulla zona inquadrata (zoom=12, location_bias_scale=0.1, 8 risultati). In più, voce "Cerca indirizzo preciso" (o Invio) che interroga Nominatim/OSM con civici, limitato all'Italia e preferendo ~25 km attorno alla mappa. Nominatim solo su richiesta esplicita (la sua policy vieta l'autocompletamento), max 1 richiesta/s.
 - Civici: in Italia molti numeri civici non sono su OpenStreetMap (quindi né Photon né Nominatim li trovano) e non esiste un geocoder gratuito senza chiave con copertura migliore. Se il civico non c'è, la ricerca propone "Via X 150 · civico non mappato": pin sulla via con il civico scritto nel nome; un tocco sulla mappa entro ~800 m sposta il pin mantenendo l'indirizzo scritto.
+- Fase 5: "HO FALLITO" chiede conferma (irreversibile). La foto prova si carica prima di chiudere la missione (le policy storage richiedono status accepted). Il pulsante Fotocamera nella conferma apre /fotocamera?missione={slug}: il precaricamento della missione lo completa la Fase 7.
+- Fase 5: overlay montati fuori da #root (portal) così il filtro grigio di WASTED non li tocca; suono sintetizzato con Web Audio, spento di default (toggle "Suono" nella pagina missione, salvato nel browser).
+- Fase 5: realtime su tre canali: creatore (creator_id=eq.me, toast + ricarica Le mie missioni), destinatario (assignee_id=eq.me, nuove missioni per me) e pagina missione (id=eq.<id>). "APRI IN MAPPE" usa Apple Mappe su iPhone/iPad, Google Maps altrove, con link all'altra.
+- Fase 5: testato in Playwright con Supabase simulato (anonimo → accedi per accettare; accetta → compiuta con foto → overlay; accetta → fallita → WASTED). Realtime non verificabile dall'ambiente cloud.
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.
