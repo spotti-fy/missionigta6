@@ -26,8 +26,10 @@ export default function NicknameForm({ submitLabel = 'Salva', onDone }: Props) {
       await updateNickname(clean)
       toast('Nickname salvato', 'success')
       onDone?.()
-    } catch {
-      toast('Impossibile salvare il nickname, riprova', 'error')
+    } catch (err) {
+      const e = err as { message?: string; code?: string }
+      console.error('[nickname]', err)
+      toast(`Impossibile salvare il nickname: ${e.message ?? 'errore sconosciuto'}${e.code ? ` (${e.code})` : ''}`, 'error')
     } finally {
       setSaving(false)
     }
