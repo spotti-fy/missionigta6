@@ -40,17 +40,17 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] Skeleton di caricamento mappa
 
 ## FASE 3 — Backend e login (§9, §10)
-- [ ] .env.local (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) in .gitignore + .env.example
-- [ ] supabase/migrations/001_init.sql idempotente: profiles, missions, reports, check, trigger profilo su signup
-- [ ] RLS SELECT/INSERT/UPDATE/DELETE come da §10
-- [ ] RPC get_mission_by_slug (security definer, anon) e accept_mission
-- [ ] Bucket storage "proofs" privato + policy (creator e assignee)
-- [ ] Realtime abilitato su missions
-- [ ] Auth magic link + ritorno alla pagina di provenienza
-- [ ] Schermata nickname obbligatoria al primo login (max 20)
-- [ ] Mai mostrare id grezzi
-- [ ] Profilo: cuori guadagnati, missioni compiute/fallite, cuori dati
-- [ ] src/services/storageService.ts
+- [x] .env.local (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) in .gitignore + .env.example
+- [x] supabase/migrations/001_init.sql idempotente: profiles, missions, reports, check, trigger profilo su signup
+- [x] RLS SELECT/INSERT/UPDATE/DELETE come da §10
+- [x] RPC get_mission_by_slug (security definer, anon) e accept_mission
+- [x] Bucket storage "proofs" privato + policy (creator e assignee)
+- [x] Realtime abilitato su missions
+- [x] Auth magic link + ritorno alla pagina di provenienza
+- [x] Schermata nickname obbligatoria al primo login (max 20)
+- [x] Mai mostrare id grezzi
+- [x] Profilo: cuori guadagnati, missioni compiute/fallite, cuori dati
+- [x] src/services/storageService.ts
 
 ## FASE 4 — Creazione missione (§4)
 - [ ] Header "NUOVA MISSIONE ▾" + sottotitolo; toggle PRIVATA/PUBBLICA; matita per nome mittente
@@ -116,6 +116,12 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 2: tiles OpenFreeMap e Photon non sono raggiungibili dall'ambiente di sviluppo cloud; la mappa, il restyle, i pin, la ricerca e il reverse geocoding sono stati verificati in Playwright con risposte simulate. Da verificare dal vivo sul computer dell'utente.
 - Fase 2: i marker sono componenti React montati con createPortal dentro l'elemento HTML del marker MapLibre (MapMarker). Il pin attivo mostra la MissionCard accanto; su schermi stretti la mappa si sposta per tenerla visibile.
 - Fase 2: le missioni finte sono mostrate come pin sulla mappa (Missioni e Globale); cliccando un pin o una riga si apre la card.
+
+- Fase 3: aggiunta colonna `missions.sender_name` (nome mittente modificabile con la matita, §4); se vuota si usa il nickname del creatore.
+- Fase 3: accettazione e completamento passano da RPC security definer (`accept_mission`, `finish_mission`) invece di una policy UPDATE per l'assegnatario, così l'assegnatario non può modificare altri campi. Il creatore non può accettare la propria missione.
+- Fase 3: `get_my_stats()` calcola cuori guadagnati / compiute / fallite / cuori dati. Profili leggibili da tutti (solo nickname). Foto prova in `proofs/{mission_id}/...`.
+- Fase 3: magic link con flowType "implicit" (funziona anche aprendo l'email su un altro dispositivo); il redirect torna alla pagina di provenienza (`/accedi?next=`). Serve in Supabase → Authentication → URL Configuration: Redirect URL `http://localhost:5173/**`.
+- Fase 3: migration verificata su un Postgres 16 locale con stub di auth/storage (eseguita due volte, scenari RLS/RPC ok). Login testato in Playwright con Supabase simulato: *.supabase.co non è raggiungibile dall'ambiente cloud.
 
 ## Extra requests
 - (nessuna per ora)

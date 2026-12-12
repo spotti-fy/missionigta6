@@ -4,11 +4,10 @@ import UserChip from './UserChip'
 
 interface Props {
   globalCount: number
-  nickname: string
 }
 
 /** Top bar navy full width: tab centrate + chip utente a destra (§2). */
-export default function TopBar({ globalCount, nickname }: Props) {
+export default function TopBar({ globalCount }: Props) {
   return (
     <header className="relative z-30 flex h-[var(--topbar-h)] shrink-0 items-center border-b border-line bg-navy-900 px-2 sm:px-4">
       <nav className="flex h-full min-w-0 flex-1 items-center justify-start gap-1 sm:justify-center sm:gap-4" aria-label="Sezioni">
@@ -23,7 +22,7 @@ export default function TopBar({ globalCount, nickname }: Props) {
         </TabLink>
       </nav>
       <div className="shrink-0 sm:absolute sm:right-4">
-        <UserChip nickname={nickname} />
+        <UserChip />
       </div>
     </header>
   )

@@ -5,7 +5,8 @@ import MissionMap from '../components/map/MissionMap'
 import MapHint from '../components/map/MapHint'
 import MapMarker from '../components/map/MapMarker'
 import MissionPin from '../components/map/MissionPin'
-import PinWithCard, { PIN_OFFSET } from '../components/map/PinWithCard'
+import PinWithCard from '../components/map/PinWithCard'
+import { PIN_OFFSET } from '../components/map/pinGeometry'
 import PlaceSearch from '../components/map/PlaceSearch'
 import PanelHeader, { PencilButton } from '../components/mission/PanelHeader'
 import VisibilityToggle from '../components/mission/VisibilityToggle'
@@ -13,6 +14,7 @@ import MissionRow from '../components/mission/MissionRow'
 import Button from '../components/ui/Button'
 import FieldLabel from '../components/ui/FieldLabel'
 import { useToast } from '../components/ui/ToastContext'
+import { useAuth } from '../auth/AuthContext'
 import { MOCK_DRAFT, MOCK_MISSIONS } from '../data/mockMissions'
 import { cardOffset } from '../hooks/useCardOffset'
 import { useUserLocation } from '../hooks/useUserLocation'
@@ -35,6 +37,7 @@ export default function MissioniPage() {
   const reverseCtrl = useRef<AbortController | null>(null)
   const toast = useToast()
   const { location } = useUserLocation()
+  const { nickname } = useAuth()
   const others = MOCK_MISSIONS.filter((m) => m.id !== 'draft')
 
   // Centro iniziale: posizione dell'utente se disponibile (altrimenti resta Roma)
@@ -72,7 +75,7 @@ export default function MissioniPage() {
     if (map) flyTo(map, p, keepZoom ? map.getZoom() : undefined, cardOffset(map.getContainer()))
   }
 
-  const draftMission: Mission | null = draft ? { ...MOCK_DRAFT, lat: draft.lat, lng: draft.lng, placeName: draft.placeName } : null
+  const draftMission: Mission | null = draft ? { ...MOCK_DRAFT, senderName: nickname ?? MOCK_DRAFT.senderName, lat: draft.lat, lng: draft.lng, placeName: draft.placeName } : null
   const dist = (p: LatLng) => (location ? formatDistance(distanceMeters(location, p)) : undefined)
 
   const panel = (

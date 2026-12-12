@@ -1,8 +1,6 @@
 import type { Mission } from '../types/mission'
 
 /** Dati finti per la Fase 1 (sostituiti da Supabase in Fase 3–4). */
-export const MOCK_USER = { nickname: 'Sammy' }
-
 export const MOCK_DRAFT: Mission = {
   id: 'draft',
   slug: 'draft',
