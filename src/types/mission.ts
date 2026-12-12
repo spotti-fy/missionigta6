@@ -29,6 +29,9 @@ export interface Mission {
   status: MissionStatus
   visibility: Visibility
   createdAt: string
+  /** Account registrato a cui è assegnata (scelto nel campo PER o chi l'ha accettata) */
+  assigneeId?: string | null
+  assigneeNickname?: string | null
 }
 
 export type MissionCardVariant = 'map' | 'large' | 'camera'

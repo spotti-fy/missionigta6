@@ -16,6 +16,7 @@ interface Props {
   onOpen: (m: Mission) => void
   onEdit: (m: Mission) => void
   onDelete: (m: Mission) => void
+  onShare: (m: Mission) => void
 }
 
 const TABS: { id: Tab; label: string; empty: string }[] = [
@@ -32,7 +33,7 @@ function inTab(m: Mission, tab: Tab) {
 
 /** "LE MIE MISSIONI": tab Attive / Compiute / Fallite. */
 const MyMissions = forwardRef<HTMLDivElement, Props>(function MyMissions(
-  { missions, loading, loggedIn, activeId, editingId, onOpen, onEdit, onDelete },
+  { missions, loading, loggedIn, activeId, editingId, onOpen, onEdit, onDelete, onShare },
   ref,
 ) {
   const [tab, setTab] = useState<Tab>('attive')
@@ -86,7 +87,13 @@ const MyMissions = forwardRef<HTMLDivElement, Props>(function MyMissions(
                   mission={m}
                   active={activeId === m.id || editingId === m.id}
                   onClick={() => onOpen(m)}
-                  actions={m.status === 'open' ? <RowActions onEdit={() => onEdit(m)} onDelete={() => onDelete(m)} /> : undefined}
+                  actions={
+                    <RowActions
+                      onShare={() => onShare(m)}
+                      onEdit={m.status === 'open' ? () => onEdit(m) : undefined}
+                      onDelete={m.status === 'open' ? () => onDelete(m) : undefined}
+                    />
+                  }
                 />
               ))}
             </div>

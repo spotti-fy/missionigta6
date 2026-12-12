@@ -70,6 +70,7 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [ ] Overlay MISSIONE COMPIUTA oro, ombra nera netta, "+♥♥♥ RISPETTO", scale-in ~2.5s, suono off di default
 - [ ] "HO FALLITO" → overlay WASTED rosso con sfondo desaturato
 - [ ] Realtime: il creatore vede i cambi stato con toast
+- [ ] (extra) Lista "Missioni per me": missioni assegnate al mio account dal campo PER
 
 ## FASE 6 — Tab Globale (§7)
 - [ ] Mappa + lista missioni pubbliche, conteggio nella tab
@@ -134,4 +135,6 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.
+- [x] 2026-12-12: campo PER con scelta di un profilo registrato (solo nickname): la missione viene assegnata a quell'account (assignee_id), resta "open" finché non accetta; solo lui può accettarla. Testo libero sempre possibile. Migration `003_assign_profile.sql`.
+- [x] 2026-12-12: pulsanti per condividere il link dopo la creazione (riquadro "Missione creata" con Condividi / Copia link) e icona Condividi su ogni riga di Le mie missioni.
 - 2026-12-12: ricerca luoghi più precisa per gli indirizzi con civico (es. a Sesto San Giovanni) → vedi Decisions (Nominatim su richiesta).

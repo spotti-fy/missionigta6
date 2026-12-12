@@ -11,6 +11,8 @@ export interface DraftPin {
 export interface MissionDraft {
   title: string
   forLabel: string
+  /** Profilo registrato scelto nel campo PER */
+  assigneeId: string | null
   category: CategoryId
   reward: Reward
   note: string
@@ -26,6 +28,7 @@ const KEY = 'missioni.draft'
 export const EMPTY_DRAFT: MissionDraft = {
   title: '',
   forLabel: 'Lui',
+  assigneeId: null,
   category: 'commissioni',
   reward: 1,
   note: '',
@@ -64,6 +67,7 @@ export function useMissionDraft() {
       setDraft({
         title: m.title,
         forLabel: m.forLabel,
+        assigneeId: m.assigneeId ?? null,
         category: m.category,
         reward: m.reward,
         note: m.note ?? '',

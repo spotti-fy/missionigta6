@@ -43,3 +43,19 @@ export async function fetchMyStats(): Promise<ProfileStats> {
     heartsGiven: row.hearts_given ?? 0,
   }
 }
+
+export interface PublicProfile {
+  id: string
+  nickname: string
+}
+
+/** Cerca profili registrati per nickname (mai email), escludendo me stesso. */
+export async function searchProfiles(query: string, excludeId?: string): Promise<PublicProfile[]> {
+  const q = query.trim().replace(/[%_,()]/g, '')
+  if (q.length < 1) return []
+  let req = requireSupabase().from('profiles').select('id, nickname').ilike('nickname', `%${q}%`).not('nickname', 'is', null).order('nickname').limit(8)
+  if (excludeId) req = req.neq('id', excludeId)
+  const { data, error } = await req
+  if (error) throw error
+  return (data ?? []) as PublicProfile[]
+}

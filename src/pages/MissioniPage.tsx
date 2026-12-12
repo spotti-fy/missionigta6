@@ -20,6 +20,8 @@ import NoteButton from '../components/form/NoteButton'
 import NoteField from '../components/form/NoteField'
 import RewardPicker from '../components/form/RewardPicker'
 import TextField from '../components/form/TextField'
+import RecipientField from '../components/form/RecipientField'
+import ShareLinkBox from '../components/mission/ShareLinkBox'
 import Button from '../components/ui/Button'
 import FieldLabel from '../components/ui/FieldLabel'
 import { useToast } from '../components/ui/ToastContext'
@@ -40,6 +42,7 @@ export default function MissioniPage() {
   const [activeId, setActiveId] = useState<string | null>(draft.pin ? 'draft' : null)
   const [editingSender, setEditingSender] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [shareBox, setShareBox] = useState<{ mission: Mission; heading: string } | null>(null)
   const [senderOverride, setSenderOverride] = useSenderName()
   const mapRef = useRef<MapInstance | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -129,6 +132,7 @@ export default function MissioniPage() {
       reward: draft.reward,
       note: draft.showNote ? draft.note : null,
       visibility: draft.visibility,
+      assigneeId: draft.assigneeId,
     }
     setSaving(true)
     try {
@@ -144,8 +148,9 @@ export default function MissioniPage() {
       setMissions((list) => [saved, ...list])
       reset()
       setActiveId(saved.id)
+      setShareBox({ mission: saved, heading: 'Missione creata' })
       const result = await shareMission(saved)
-      toast(result === 'copied' ? 'Link copiato' : 'Missione salvata', 'success')
+      toast(result === 'copied' ? 'Missione salvata · Link copiato' : 'Missione salvata', 'success')
     } catch (e) {
       toast((e as Error).message?.includes('Supabase') ? (e as Error).message : 'Salvataggio non riuscito, riprova', 'error')
     } finally {
@@ -185,6 +190,8 @@ export default function MissioniPage() {
         </div>
       </div>
 
+      {shareBox && <ShareLinkBox mission={shareBox.mission} heading={shareBox.heading} onClose={() => setShareBox(null)} />}
+
       {editingSender && <SenderNameEditor value={senderOverride || nickname || ''} onSave={setSenderOverride} onClose={() => setEditingSender(false)} />}
 
       <div className="mt-5 flex flex-col gap-4 rounded-sm border border-line bg-navy-900/40 p-4">
@@ -206,7 +213,7 @@ export default function MissioniPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-[1fr_96px] gap-2.5">
+        <div className="grid grid-cols-[1fr_118px] gap-2.5">
           <TextField
             id="missione"
             label="Missione"
@@ -216,7 +223,14 @@ export default function MissioniPage() {
             placeholder="es. Compra dei fiori, Prendi un caffè"
             showCounter
           />
-          <TextField id="per" label="Per" value={draft.forLabel} onChange={(forLabel) => update({ forLabel })} maxLength={FOR_MAX} />
+          <RecipientField
+            label="Per"
+            forLabel={draft.forLabel}
+            assigneeId={draft.assigneeId}
+            myId={user?.id}
+            maxLength={FOR_MAX}
+            onChange={(forLabel, assigneeId) => update({ forLabel, assigneeId })}
+          />
         </div>
 
         <CategoryPicker value={draft.category} onChange={(category) => update({ category })} />
@@ -251,6 +265,10 @@ export default function MissioniPage() {
           for (let el = listRef.current?.parentElement; el; el = el.parentElement) el.scrollTop = 0
         }}
         onDelete={onDelete}
+        onShare={(m) => {
+          setShareBox({ mission: m, heading: 'Condividi missione' })
+          for (let el = listRef.current?.parentElement; el; el = el.parentElement) el.scrollTop = 0
+        }}
       />
     </>
   )

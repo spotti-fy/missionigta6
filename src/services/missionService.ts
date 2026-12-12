@@ -17,6 +17,8 @@ export interface MissionInput {
   reward: Reward
   note: string | null
   visibility: Visibility
+  /** Profilo registrato scelto nel campo PER (null = testo libero) */
+  assigneeId: string | null
 }
 
 interface MissionRow {
@@ -35,10 +37,12 @@ interface MissionRow {
   visibility: Visibility
   status: MissionStatus
   created_at: string
+  assignee_id?: string | null
   creator?: { nickname: string | null } | null
+  assignee?: { nickname: string | null } | null
 }
 
-const SELECT = 'id, slug, creator_id, title, for_label, sender_name, place_name, lat, lng, category, reward, note, visibility, status, created_at, creator:profiles!missions_creator_id_fkey(nickname)'
+const SELECT = 'id, slug, creator_id, title, for_label, sender_name, place_name, lat, lng, category, reward, note, visibility, status, created_at, assignee_id, creator:profiles!missions_creator_id_fkey(nickname), assignee:profiles!missions_assignee_id_fkey(nickname)'
 
 export function rowToMission(r: MissionRow): Mission {
   return {
@@ -56,6 +60,8 @@ export function rowToMission(r: MissionRow): Mission {
     status: r.status,
     visibility: r.visibility,
     createdAt: r.created_at,
+    assigneeId: r.assignee_id ?? null,
+    assigneeNickname: r.assignee?.nickname ?? null,
   }
 }
 
@@ -78,6 +84,7 @@ function toRow(input: MissionInput) {
     reward: input.reward,
     note: input.note?.trim().slice(0, NOTE_MAX) || null,
     visibility: input.visibility,
+    assignee_id: input.assigneeId,
   }
 }
 
