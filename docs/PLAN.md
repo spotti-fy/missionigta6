@@ -130,6 +130,8 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fix login (dopo Fase 4): gli errori del link magico (scaduto/già usato) ora appaiono come toast; aggiunto accesso alternativo con codice numerico dell'email (`verifyOtp`), che richiede `{{ .Token }}` nei template email di Supabase.
 - Fix nickname: i progetti Supabase recenti non danno più in automatico i permessi sulle nuove tabelle ad anon/authenticated → "permission denied for table profiles". Aggiunta migration `002_grants.sql` con GRANT espliciti (riprodotto e verificato su Postgres locale). Gli errori di salvataggio nickname ora mostrano il messaggio di Supabase.
 - Fix ricerca: il Photon pubblico rifiuta `lang=it` (accetta solo default/en/de/fr, risponde 400) → usiamo `lang=default`, cioè i nomi locali (italiano in Italia). Vale per ricerca e reverse.
+- Ricerca più precisa: Photon con bias forte sulla zona inquadrata (zoom=12, location_bias_scale=0.1, 8 risultati). In più, voce "Cerca indirizzo preciso" (o Invio) che interroga Nominatim/OSM con civici, limitato all'Italia e preferendo ~25 km attorno alla mappa. Nominatim solo su richiesta esplicita (la sua policy vieta l'autocompletamento), max 1 richiesta/s.
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.
+- 2026-12-12: ricerca luoghi più precisa per gli indirizzi con civico (es. a Sesto San Giovanni) → vedi Decisions (Nominatim su richiesta).

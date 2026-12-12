@@ -1,7 +1,7 @@
-import { Loader2, MapPin, Search, X } from 'lucide-react'
+import { Loader2, MapPin, Search, SearchCheck, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { GeocodeError, searchPlaces, type Place } from '../../services/geocodeService'
+import { GeocodeError, searchAddressPrecise, searchPlaces, type Place } from '../../services/geocodeService'
 import type { LatLng } from '../../services/mapService'
 import { useToast } from '../ui/ToastContext'
 
@@ -24,6 +24,9 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
   const listId = useId()
   const skipNext = useRef<string | null>(null)
   const [failed, setFailed] = useState(false)
+  /** true = risultati dalla ricerca precisa (Nominatim) */
+  const [precise, setPrecise] = useState(false)
+  const preciseCtrl = useRef<AbortController | null>(null)
 
   useEffect(() => {
     const q = debounced.trim()
@@ -41,6 +44,7 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
     searchPlaces(q, getBias?.(), ctrl.signal)
       .then((r) => {
         setFailed(false)
+        setPrecise(false)
         setResults(r)
         setHighlight(0)
         setOpen(true)
@@ -59,6 +63,30 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced])
 
+  /** Ricerca indirizzo precisa (Nominatim): solo su richiesta, non mentre si scrive. */
+  const runPrecise = () => {
+    const q = query.trim()
+    if (q.length < 3) return
+    preciseCtrl.current?.abort()
+    const ctrl = new AbortController()
+    preciseCtrl.current = ctrl
+    setLoading(true)
+    setOpen(true)
+    searchAddressPrecise(q, getBias?.(), ctrl.signal)
+      .then((r) => {
+        setResults(r)
+        setPrecise(true)
+        setFailed(false)
+        setHighlight(0)
+        if (r.length === 0) toast('Indirizzo non trovato: prova senza civico oppure tocca la mappa nel punto giusto')
+      })
+      .catch((e) => {
+        if ((e as Error).name === 'AbortError') return
+        toast(e instanceof GeocodeError ? e.message : 'Errore nella ricerca', 'error')
+      })
+      .finally(() => !ctrl.signal.aborted && setLoading(false))
+  }
+
   const choose = (p: Place) => {
     onSelect(p)
     skipNext.current = p.name
@@ -67,6 +95,11 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && (!open || results.length === 0)) {
+      e.preventDefault()
+      runPrecise()
+      return
+    }
     if (!open || results.length === 0) return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -83,6 +116,7 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
   }
 
   const showEmpty = open && !loading && !failed && debounced.trim().length >= 2 && results.length === 0
+  const canPrecise = !precise && query.trim().length >= 3
 
   return (
     <div className="relative">
@@ -99,6 +133,7 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
+            setPrecise(false)
             setOpen(true)
           }}
           onFocus={() => results.length && setOpen(true)}
@@ -123,7 +158,7 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
         )}
       </div>
 
-      {open && (results.length > 0 || showEmpty) && (
+      {open && (results.length > 0 || showEmpty || canPrecise) && (
         <ul
           id={listId}
           role="listbox"
@@ -147,6 +182,22 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
               </button>
             </li>
           ))}
+          {canPrecise && !loading && (
+            <li>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={runPrecise}
+                className="flex w-full items-center gap-2.5 border-t border-line px-3 py-2.5 text-left text-sm text-pink hover:bg-navy-700"
+              >
+                <SearchCheck size={16} className="shrink-0" aria-hidden />
+                <span className="min-w-0 truncate">
+                  Non lo trovi? Cerca indirizzo preciso «{query.trim()}»
+                </span>
+              </button>
+            </li>
+          )}
+          {precise && results.length > 0 && <li className="px-3 pb-1 pt-1.5 text-[10px] text-muted">Indirizzi da Nominatim · © OpenStreetMap</li>}
         </ul>
       )}
     </div>
