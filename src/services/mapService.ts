@@ -17,7 +17,8 @@ export interface LatLng {
 }
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty'
-export const ROME: LatLng = { lat: 41.8986, lng: 12.4768 }
+/** Città predefinita (richiesta utente): Sesto San Giovanni (MI) */
+export const DEFAULT_CITY: LatLng = { lat: 45.5336, lng: 9.2342 }
 export const DEFAULT_ZOOM = 13
 
 const GTA = {
@@ -44,7 +45,7 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-export function createMap({ container, center = ROME, zoom = DEFAULT_ZOOM, interactive = true, onError }: CreateMapOptions): MapInstance {
+export function createMap({ container, center = DEFAULT_CITY, zoom = DEFAULT_ZOOM, interactive = true, onError }: CreateMapOptions): MapInstance {
   const map = new maplibregl.Map({
     container,
     style: STYLE_URL,

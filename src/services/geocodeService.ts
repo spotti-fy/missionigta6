@@ -74,7 +74,7 @@ export async function searchPlaces(query: string, bias?: LatLng, signal?: AbortS
   return features.map(toPlace)
 }
 
-/** Nome leggibile del punto toccato sulla mappa, es. "Via del Corso, Roma". */
+/** Nome leggibile del punto toccato sulla mappa, es. "Via Roma, Sesto San Giovanni". */
 export async function reverseGeocode(p: LatLng, signal?: AbortSignal): Promise<string | null> {
   const params = new URLSearchParams({ lat: p.lat.toFixed(6), lon: p.lng.toFixed(6), lang: 'it', limit: '1' })
   const features = await get(`${BASE}/reverse?${params}`, signal)

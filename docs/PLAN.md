@@ -30,7 +30,7 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 ## FASE 2 — Mappa reale (§3)
 - [x] MapLibre GL + OpenFreeMap (style liberty), attribution "OpenFreeMap © OpenStreetMap" visibile
 - [x] Restyle GTA a runtime: acqua #29a3d0, terra #e6e9ef, edifici più scuri, parchi #8fc98a, strade principali crema, label con alone bianco, POI nascosti
-- [x] Centro: geolocalizzazione o Roma (41.8986, 12.4768), zoom 13
+- [x] Centro: geolocalizzazione o Sesto San Giovanni (45.5336, 9.2342), zoom 13 — vedi Extra requests
 - [x] Overlay "TOCCA LA MAPPA PER METTERE IL PIN"
 - [x] Tap/click mette o sposta il pin + reverse geocoding
 - [x] Marker HTML custom: goccia navy, bordo bianco, icona categoria rosa, badge cuore, anello tratteggiato rotante (off con reduced-motion); compiuta grigio, fallita rosso
@@ -53,15 +53,15 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] src/services/storageService.ts
 
 ## FASE 4 — Creazione missione (§4)
-- [ ] Header "NUOVA MISSIONE ▾" + sottotitolo; toggle PRIVATA/PUBBLICA; matita per nome mittente
-- [ ] Campo DOVE (ricerca)
-- [ ] MISSIONE (max 40), PER (default "Lui")
-- [ ] CATEGORIA 4×2 con icone; selezionata rosa pieno
-- [ ] RICOMPENSA ♥/♥♥/♥♥♥ + "+ NOTA" → textarea Dettagli (max 160)
-- [ ] Anteprima live sulla mappa con tag "NUOVA MISSIONE"
-- [ ] "CONDIVIDI MISSIONE" sticky, disabilitato senza pin + titolo; salva, slug 8 caratteri, Web Share o copia + toast "Link copiato"
-- [ ] "LE MIE MISSIONI": tab Attive/Compiute/Fallite, righe, click → flyTo + card; modifica/elimina se open
-- [ ] Empty state italiano
+- [x] Header "NUOVA MISSIONE ▾" + sottotitolo; toggle PRIVATA/PUBBLICA; matita per nome mittente
+- [x] Campo DOVE (ricerca)
+- [x] MISSIONE (max 40), PER (default "Lui")
+- [x] CATEGORIA 4×2 con icone; selezionata rosa pieno
+- [x] RICOMPENSA ♥/♥♥/♥♥♥ + "+ NOTA" → textarea Dettagli (max 160)
+- [x] Anteprima live sulla mappa con tag "NUOVA MISSIONE"
+- [x] "CONDIVIDI MISSIONE" sticky, disabilitato senza pin + titolo; salva, slug 8 caratteri, Web Share o copia + toast "Link copiato"
+- [x] "LE MIE MISSIONI": tab Attive/Compiute/Fallite, righe, click → flyTo + card; modifica/elimina se open
+- [x] Empty state italiano
 
 ## FASE 5 — Ricevere una missione (§6)
 - [ ] /m/{slug} visibile senza login: mappa sul pin, card large, distanza, "APRI IN MAPPE"
@@ -122,6 +122,11 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 3: `get_my_stats()` calcola cuori guadagnati / compiute / fallite / cuori dati. Profili leggibili da tutti (solo nickname). Foto prova in `proofs/{mission_id}/...`.
 - Fase 3: magic link con flowType "implicit" (funziona anche aprendo l'email su un altro dispositivo); il redirect torna alla pagina di provenienza (`/accedi?next=`). Serve in Supabase → Authentication → URL Configuration: Redirect URL `http://localhost:5173/**`.
 - Fase 3: migration verificata su un Postgres 16 locale con stub di auth/storage (eseguita due volte, scenari RLS/RPC ok). Login testato in Playwright con Supabase simulato: *.supabase.co non è raggiungibile dall'ambiente cloud.
+- Fase 4: la bozza del form è salvata in localStorage, così sopravvive al login con magic link (anche se il link apre una nuova scheda). Se non sei loggato, CONDIVIDI porta al login.
+- Fase 4: il nome mittente (matita) è salvato nel browser e scritto in `missions.sender_name`; vuoto = nickname.
+- Fase 4: "LE MIE MISSIONI" sta sotto il form ed è raggiungibile anche dal menu "NUOVA MISSIONE ▾". Attive = open + accepted. Eliminazione con conferma inline (niente dialog del browser).
+- Fase 4: /m/{slug} carica già la missione reale via RPC get_mission_by_slug (sola lettura); accetta/compiuta arrivano in Fase 5. Il tab Globale usa ancora dati finti fino alla Fase 6.
+- Fase 4: testato in Playwright con Supabase simulato (crea → link copiato, modifica, elimina, tab, 375px).
 
 ## Extra requests
-- (nessuna per ora)
+- 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.

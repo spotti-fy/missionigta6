@@ -1,22 +1,41 @@
 import { Check, Navigation } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import SplitLayout from '../components/layout/SplitLayout'
 import MissionMap from '../components/map/MissionMap'
 import MapMarker from '../components/map/MapMarker'
 import { PIN_OFFSET } from '../components/map/pinGeometry'
-import { useUserLocation } from '../hooks/useUserLocation'
-import { distanceMeters } from '../services/mapService'
-import { formatDistance } from '../lib/missionText'
 import MissionPin from '../components/map/MissionPin'
 import MissionCard from '../components/mission/MissionCard'
 import Button from '../components/ui/Button'
+import FullPageLoader from '../components/ui/FullPageLoader'
 import { findMockMission } from '../data/mockMissions'
+import { useUserLocation } from '../hooks/useUserLocation'
+import { distanceMeters } from '../services/mapService'
+import { getMissionBySlug } from '../services/missionService'
+import { isSupabaseConfigured } from '../services/supabaseClient'
+import { formatDistance } from '../lib/missionText'
+import type { Mission } from '../types/mission'
 
-/** Pagina missione condivisa /m/:slug (dati finti; completa in Fase 5). */
+/** Pagina missione condivisa /m/:slug: visibile senza login (accetta/compiuta in Fase 5). */
 export default function MissionPage() {
   const { slug } = useParams()
-  const mission = findMockMission(slug)
+  const mock = findMockMission(slug)
+  const [mission, setMission] = useState<Mission | null | undefined>(mock ?? (isSupabaseConfigured ? undefined : null))
   const { location } = useUserLocation()
+
+  useEffect(() => {
+    if (mock || !slug || !isSupabaseConfigured) return
+    let cancelled = false
+    getMissionBySlug(slug)
+      .then((m) => !cancelled && setMission(m))
+      .catch(() => !cancelled && setMission(null))
+    return () => {
+      cancelled = true
+    }
+  }, [slug, mock])
+
+  if (mission === undefined) return <FullPageLoader text="Caricamento missione…" />
 
   if (!mission) {
     return (

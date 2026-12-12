@@ -1,5 +1,7 @@
-import { MapPin as MapPinIcon, Share2 } from 'lucide-react'
+import { MapPin as MapPinIcon, Save, Share2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
 import SplitLayout from '../components/layout/SplitLayout'
 import MissionMap from '../components/map/MissionMap'
 import MapHint from '../components/map/MapHint'
@@ -8,124 +10,248 @@ import MissionPin from '../components/map/MissionPin'
 import PinWithCard from '../components/map/PinWithCard'
 import { PIN_OFFSET } from '../components/map/pinGeometry'
 import PlaceSearch from '../components/map/PlaceSearch'
-import PanelHeader, { PencilButton } from '../components/mission/PanelHeader'
+import { PencilButton } from '../components/mission/PanelHeader'
+import NewMissionMenu from '../components/mission/NewMissionMenu'
+import SenderNameEditor from '../components/mission/SenderNameEditor'
 import VisibilityToggle from '../components/mission/VisibilityToggle'
-import MissionRow from '../components/mission/MissionRow'
+import MyMissions from '../components/mission/MyMissions'
+import CategoryPicker from '../components/form/CategoryPicker'
+import NoteButton from '../components/form/NoteButton'
+import NoteField from '../components/form/NoteField'
+import RewardPicker from '../components/form/RewardPicker'
+import TextField from '../components/form/TextField'
 import Button from '../components/ui/Button'
 import FieldLabel from '../components/ui/FieldLabel'
 import { useToast } from '../components/ui/ToastContext'
-import { useAuth } from '../auth/AuthContext'
-import { MOCK_DRAFT, MOCK_MISSIONS } from '../data/mockMissions'
 import { cardOffset } from '../hooks/useCardOffset'
+import { useMissionDraft } from '../hooks/useMissionDraft'
+import { useMyMissions } from '../hooks/useMyMissions'
+import { useSenderName } from '../hooks/useSenderName'
 import { useUserLocation } from '../hooks/useUserLocation'
 import { GeocodeError, reverseGeocode } from '../services/geocodeService'
 import { distanceMeters, flyTo, getCenter, type LatLng, type MapInstance } from '../services/mapService'
+import { FOR_MAX, NOTE_MAX, TITLE_MAX, createMission, deleteMission, updateMission, type MissionInput } from '../services/missionService'
 import { formatDistance } from '../lib/missionText'
-import type { Mission, Visibility } from '../types/mission'
-
-interface Draft extends LatLng {
-  placeName: string
-  resolving: boolean
-}
+import { shareMission } from '../lib/share'
+import type { Mission } from '../types/mission'
 
 export default function MissioniPage() {
-  const [visibility, setVisibility] = useState<Visibility>('private')
-  const [draft, setDraft] = useState<Draft | null>(null)
-  const [activeId, setActiveId] = useState<string | null>(null)
+  const { draft, update, reset, startEdit } = useMissionDraft()
+  const [activeId, setActiveId] = useState<string | null>(draft.pin ? 'draft' : null)
+  const [editingSender, setEditingSender] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [senderOverride, setSenderOverride] = useSenderName()
   const mapRef = useRef<MapInstance | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const centeredOnUser = useRef(false)
   const reverseCtrl = useRef<AbortController | null>(null)
   const toast = useToast()
+  const navigate = useNavigate()
   const { location } = useUserLocation()
-  const { nickname } = useAuth()
-  const others = MOCK_MISSIONS.filter((m) => m.id !== 'draft')
+  const { user, nickname } = useAuth()
+  const { missions, setMissions, loading } = useMyMissions(user?.id, (m) => toast(m, 'error'))
 
-  // Centro iniziale: posizione dell'utente se disponibile (altrimenti resta Roma)
+  const senderName = senderOverride || nickname || 'Tu'
+  const canShare = Boolean(draft.pin && draft.title.trim() && !draft.pin.resolving)
+
+  // Centro iniziale: posizione dell'utente se disponibile (altrimenti Sesto San Giovanni)
   useEffect(() => {
-    if (location && mapRef.current && !centeredOnUser.current && !draft) {
+    if (location && mapRef.current && !centeredOnUser.current && !draft.pin) {
       centeredOnUser.current = true
       flyTo(mapRef.current, location, 13)
     }
-  }, [location, draft])
+  }, [location, draft.pin])
 
-  const placeDraft = useCallback(
+  const focus = useCallback((p: LatLng, keepZoom = false) => {
+    const map = mapRef.current
+    if (map) flyTo(map, p, keepZoom ? map.getZoom() : undefined, cardOffset(map.getContainer()))
+  }, [])
+
+  const placePin = useCallback(
     (p: LatLng, name?: string) => {
       reverseCtrl.current?.abort()
       setActiveId('draft')
       if (name) {
-        setDraft({ ...p, placeName: name, resolving: false })
+        update({ pin: { ...p, placeName: name, resolving: false } })
         return
       }
-      setDraft({ ...p, placeName: 'Ricerca indirizzo…', resolving: true })
+      update({ pin: { ...p, placeName: 'Ricerca indirizzo…', resolving: true } })
       const ctrl = new AbortController()
       reverseCtrl.current = ctrl
+      const done = (placeName: string) => update({ pin: { ...p, placeName, resolving: false } })
       reverseGeocode(p, ctrl.signal)
-        .then((n) => setDraft((d) => (d && d.lat === p.lat && d.lng === p.lng ? { ...d, placeName: n ?? 'Punto sulla mappa', resolving: false } : d)))
+        .then((n) => !ctrl.signal.aborted && done(n ?? 'Punto sulla mappa'))
         .catch((e) => {
           if ((e as Error).name === 'AbortError') return
-          setDraft((d) => (d ? { ...d, placeName: 'Punto sulla mappa', resolving: false } : d))
+          done('Punto sulla mappa')
           toast(e instanceof GeocodeError ? e.message : 'Indirizzo non trovato', 'error')
         })
     },
-    [toast],
+    [toast, update],
   )
 
-  const focus = (p: LatLng, keepZoom = false) => {
-    const map = mapRef.current
-    if (map) flyTo(map, p, keepZoom ? map.getZoom() : undefined, cardOffset(map.getContainer()))
+  const draftMission: Mission | null = draft.pin
+    ? {
+        id: 'draft',
+        slug: '',
+        title: draft.title.trim() || 'Nuova missione',
+        category: draft.category,
+        reward: draft.reward,
+        note: draft.showNote ? draft.note.trim() || null : null,
+        placeName: draft.pin.placeName,
+        lat: draft.pin.lat,
+        lng: draft.pin.lng,
+        forLabel: draft.forLabel,
+        senderName,
+        status: 'open',
+        visibility: draft.visibility,
+        createdAt: new Date().toISOString(),
+      }
+    : null
+
+  const dist = (p: LatLng) => (location ? formatDistance(distanceMeters(location, p)) : undefined)
+
+  const submit = async () => {
+    if (!draft.pin || !draft.title.trim()) return
+    if (!user) {
+      toast('Accedi per condividere la missione: la bozza resta salvata')
+      navigate('/accedi?next=/')
+      return
+    }
+    const input: MissionInput = {
+      title: draft.title,
+      forLabel: draft.forLabel,
+      senderName: senderOverride || null,
+      placeName: draft.pin.placeName,
+      lat: draft.pin.lat,
+      lng: draft.pin.lng,
+      category: draft.category,
+      reward: draft.reward,
+      note: draft.showNote ? draft.note : null,
+      visibility: draft.visibility,
+    }
+    setSaving(true)
+    try {
+      if (draft.editingId) {
+        const saved = await updateMission(draft.editingId, input)
+        setMissions((list) => list.map((m) => (m.id === saved.id ? saved : m)))
+        reset()
+        setActiveId(saved.id)
+        toast('Missione aggiornata', 'success')
+        return
+      }
+      const saved = await createMission(input)
+      setMissions((list) => [saved, ...list])
+      reset()
+      setActiveId(saved.id)
+      const result = await shareMission(saved)
+      toast(result === 'copied' ? 'Link copiato' : 'Missione salvata', 'success')
+    } catch (e) {
+      toast((e as Error).message?.includes('Supabase') ? (e as Error).message : 'Salvataggio non riuscito, riprova', 'error')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const draftMission: Mission | null = draft ? { ...MOCK_DRAFT, senderName: nickname ?? MOCK_DRAFT.senderName, lat: draft.lat, lng: draft.lng, placeName: draft.placeName } : null
-  const dist = (p: LatLng) => (location ? formatDistance(distanceMeters(location, p)) : undefined)
+  const onDelete = async (m: Mission) => {
+    try {
+      await deleteMission(m.id)
+      setMissions((list) => list.filter((x) => x.id !== m.id))
+      if (draft.editingId === m.id) reset()
+      if (activeId === m.id) setActiveId(null)
+      toast('Missione eliminata')
+    } catch {
+      toast('Eliminazione non riuscita', 'error')
+    }
+  }
 
   const panel = (
     <>
-      <PanelHeader
-        title="Nuova missione"
-        withChevron
-        subtitle="Metti un pin e dai un nome alla missione"
-        right={
-          <>
-            <VisibilityToggle value={visibility} onChange={setVisibility} />
-            <PencilButton label="Modifica nome mittente" onClick={() => toast('Disponibile in Fase 4')} />
-          </>
-        }
-      />
-
-      <div className="mt-5 rounded-sm border border-line bg-navy-900/40 p-4">
-        <FieldLabel htmlFor="dove">Dove</FieldLabel>
-        <PlaceSearch
-          id="dove"
-          getBias={() => (mapRef.current ? getCenter(mapRef.current) : undefined)}
-          onSelect={(p) => {
-            placeDraft(p, p.context ? `${p.name}, ${p.context.split(', ').pop()}` : p.name)
-            focus(p)
-          }}
-        />
-        {draft && (
-          <p className="mt-2 flex items-center gap-1.5 text-sm text-pink">
-            <MapPinIcon size={14} aria-hidden />
-            <span className={draft.resolving ? 'text-muted' : ''}>{draft.placeName}</span>
-          </p>
-        )}
-        <p className="mt-3 text-xs text-muted">Missione, categoria e ricompensa arrivano in Fase 4: per ora la card usa dati di esempio.</p>
-      </div>
-
-      <div className="mt-6">
-        <FieldLabel>Le mie missioni (esempio)</FieldLabel>
-        <div className="flex flex-col gap-2">
-          {others.map((m) => (
-            <MissionRow
-              key={m.id}
-              mission={m}
-              onClick={() => {
-                setActiveId(m.id)
-                focus(m)
-              }}
-            />
-          ))}
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0">
+          <NewMissionMenu
+            title={draft.editingId ? 'Modifica missione' : 'Nuova missione'}
+            onNew={() => {
+              reset()
+              setActiveId(null)
+            }}
+            onMine={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          />
+          <p className="mt-1.5 text-sm text-muted">Metti un pin e dai un nome alla missione</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <VisibilityToggle value={draft.visibility} onChange={(visibility) => update({ visibility })} />
+          <PencilButton label="Modifica nome mittente" onClick={() => setEditingSender((v) => !v)} />
         </div>
       </div>
+
+      {editingSender && <SenderNameEditor value={senderOverride || nickname || ''} onSave={setSenderOverride} onClose={() => setEditingSender(false)} />}
+
+      <div className="mt-5 flex flex-col gap-4 rounded-sm border border-line bg-navy-900/40 p-4">
+        <div>
+          <FieldLabel htmlFor="dove">Dove</FieldLabel>
+          <PlaceSearch
+            id="dove"
+            getBias={() => (mapRef.current ? getCenter(mapRef.current) : undefined)}
+            onSelect={(p) => {
+              placePin(p, p.context ? `${p.name}, ${p.context.split(', ').pop()}` : p.name)
+              focus(p)
+            }}
+          />
+          {draft.pin && (
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-pink">
+              <MapPinIcon size={14} className="shrink-0" aria-hidden />
+              <span className={`truncate ${draft.pin.resolving ? 'text-muted' : ''}`}>{draft.pin.placeName}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-[1fr_96px] gap-2.5">
+          <TextField
+            id="missione"
+            label="Missione"
+            value={draft.title}
+            onChange={(title) => update({ title })}
+            maxLength={TITLE_MAX}
+            placeholder="es. Compra dei fiori, Prendi un caffè"
+            showCounter
+          />
+          <TextField id="per" label="Per" value={draft.forLabel} onChange={(forLabel) => update({ forLabel })} maxLength={FOR_MAX} />
+        </div>
+
+        <CategoryPicker value={draft.category} onChange={(category) => update({ category })} />
+
+        <div>
+          <FieldLabel>Ricompensa</FieldLabel>
+          <div className="flex items-center justify-between gap-2">
+            <RewardPicker value={draft.reward} onChange={(reward) => update({ reward })} />
+            <NoteButton open={draft.showNote} onToggle={() => update({ showNote: !draft.showNote })} />
+          </div>
+        </div>
+
+        {draft.showNote && <NoteField value={draft.note} onChange={(note) => update({ note })} maxLength={NOTE_MAX} />}
+      </div>
+
+      <MyMissions
+        ref={listRef}
+        missions={missions}
+        loading={loading}
+        loggedIn={Boolean(user)}
+        activeId={activeId}
+        editingId={draft.editingId}
+        onOpen={(m) => {
+          setActiveId(m.id)
+          focus(m)
+        }}
+        onEdit={(m) => {
+          startEdit(m)
+          setActiveId('draft')
+          focus(m)
+          // torna in cima al pannello (mobile: tutta la pagina; desktop: il pannello)
+          for (let el = listRef.current?.parentElement; el; el = el.parentElement) el.scrollTop = 0
+        }}
+        onDelete={onDelete}
+      />
     </>
   )
 
@@ -133,32 +259,35 @@ export default function MissioniPage() {
     <MissionMap
       onReady={(m) => {
         mapRef.current = m
+        if (draft.pin) focus(draft.pin)
       }}
       onClick={(p) => {
-        placeDraft(p)
+        placePin(p)
         // su schermi stretti sposta la mappa così la card accanto al pin resta visibile
         if ((mapRef.current?.getContainer().clientWidth ?? 1000) < 640) focus(p, true)
       }}
     >
-      {!draft && <MapHint text="Tocca la mappa per mettere il pin" />}
+      {!draft.pin && <MapHint text="Tocca la mappa per mettere il pin" />}
 
-      {others.map((m) => (
-        <MapMarker
-          key={m.id}
-          position={m}
-          offset={PIN_OFFSET}
-          front={activeId === m.id}
-          label={m.title}
-          onClick={() => setActiveId(activeId === m.id ? null : m.id)}
-        >
-          {activeId === m.id ? <PinWithCard mission={m} distance={dist(m)} /> : <MissionPin category={m.category} status={m.status} />}
-        </MapMarker>
-      ))}
+      {missions
+        .filter((m) => m.id !== draft.editingId)
+        .map((m) => (
+          <MapMarker
+            key={m.id}
+            position={m}
+            offset={PIN_OFFSET}
+            front={activeId === m.id}
+            label={m.title}
+            onClick={() => setActiveId(activeId === m.id ? null : m.id)}
+          >
+            {activeId === m.id ? <PinWithCard mission={m} distance={dist(m)} /> : <MissionPin category={m.category} status={m.status} />}
+          </MapMarker>
+        ))}
 
       {draftMission && (
-        <MapMarker position={draftMission} offset={PIN_OFFSET} front={activeId === 'draft'} onClick={() => setActiveId('draft')}>
+        <MapMarker position={draftMission} offset={PIN_OFFSET} front onClick={() => setActiveId('draft')}>
           {activeId === 'draft' ? (
-            <PinWithCard mission={draftMission} tag="Nuova missione" preview distance={dist(draftMission)} />
+            <PinWithCard mission={draftMission} tag={draft.editingId ? 'In modifica' : 'Nuova missione'} preview distance={dist(draftMission)} />
           ) : (
             <MissionPin category={draftMission.category} active distance={dist(draftMission)} />
           )}
@@ -167,15 +296,20 @@ export default function MissioniPage() {
     </MissionMap>
   )
 
-  return (
-    <SplitLayout
-      panel={panel}
-      map={map}
-      action={
-        <Button block disabled icon={<Share2 size={20} aria-hidden />}>
-          Condividi missione
-        </Button>
-      }
-    />
+  const action = draft.editingId ? (
+    <div className="flex gap-2">
+      <Button variant="outline" onClick={() => (reset(), setActiveId(null))} disabled={saving}>
+        Annulla
+      </Button>
+      <Button block disabled={!canShare || saving} onClick={submit} icon={<Save size={20} aria-hidden />}>
+        {saving ? 'Salvataggio…' : 'Salva modifiche'}
+      </Button>
+    </div>
+  ) : (
+    <Button block disabled={!canShare || saving} onClick={submit} icon={<Share2 size={20} aria-hidden />}>
+      {saving ? 'Salvataggio…' : 'Condividi missione'}
+    </Button>
   )
+
+  return <SplitLayout panel={panel} map={map} action={action} />
 }
