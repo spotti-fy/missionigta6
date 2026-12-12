@@ -89,6 +89,7 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
 
   const choose = (p: Place) => {
     onSelect(p)
+    if (p.approx) toast('Civico non presente su OpenStreetMap: il pin è sulla via, tocca la mappa nel punto esatto per spostarlo')
     skipNext.current = p.name
     setQuery(p.name)
     setOpen(false)
@@ -174,10 +175,10 @@ export default function PlaceSearch({ id, getBias, onSelect }: Props) {
                 onMouseEnter={() => setHighlight(i)}
                 className={`flex w-full items-start gap-2.5 px-3 py-2 text-left ${i === highlight ? 'bg-navy-700' : ''}`}
               >
-                <MapPin size={16} className="mt-0.5 shrink-0 text-pink" aria-hidden />
+                <MapPin size={16} className={`mt-0.5 shrink-0 ${p.approx ? 'text-gold' : 'text-pink'}`} aria-hidden />
                 <span className="min-w-0">
                   <span className="block truncate text-[0.95rem] text-ink">{p.name}</span>
-                  {p.context && <span className="block truncate text-xs text-muted">{p.context}</span>}
+                  {p.context && <span className={`block truncate text-xs ${p.approx ? 'text-gold/80' : 'text-muted'}`}>{p.context}</span>}
                 </span>
               </button>
             </li>

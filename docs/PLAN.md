@@ -132,9 +132,10 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fix nickname: i progetti Supabase recenti non danno più in automatico i permessi sulle nuove tabelle ad anon/authenticated → "permission denied for table profiles". Aggiunta migration `002_grants.sql` con GRANT espliciti (riprodotto e verificato su Postgres locale). Gli errori di salvataggio nickname ora mostrano il messaggio di Supabase.
 - Fix ricerca: il Photon pubblico rifiuta `lang=it` (accetta solo default/en/de/fr, risponde 400) → usiamo `lang=default`, cioè i nomi locali (italiano in Italia). Vale per ricerca e reverse.
 - Ricerca più precisa: Photon con bias forte sulla zona inquadrata (zoom=12, location_bias_scale=0.1, 8 risultati). In più, voce "Cerca indirizzo preciso" (o Invio) che interroga Nominatim/OSM con civici, limitato all'Italia e preferendo ~25 km attorno alla mappa. Nominatim solo su richiesta esplicita (la sua policy vieta l'autocompletamento), max 1 richiesta/s.
+- Civici: in Italia molti numeri civici non sono su OpenStreetMap (quindi né Photon né Nominatim li trovano) e non esiste un geocoder gratuito senza chiave con copertura migliore. Se il civico non c'è, la ricerca propone "Via X 150 · civico non mappato": pin sulla via con il civico scritto nel nome; un tocco sulla mappa entro ~800 m sposta il pin mantenendo l'indirizzo scritto.
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.
 - [x] 2026-12-12: campo PER con scelta di un profilo registrato (solo nickname): la missione viene assegnata a quell'account (assignee_id), resta "open" finché non accetta; solo lui può accettarla. Testo libero sempre possibile. Migration `003_assign_profile.sql`.
 - [x] 2026-12-12: pulsanti per condividere il link dopo la creazione (riquadro "Missione creata" con Condividi / Copia link) e icona Condividi su ogni riga di Le mie missioni.
-- 2026-12-12: ricerca luoghi più precisa per gli indirizzi con civico (es. a Sesto San Giovanni) → vedi Decisions (Nominatim su richiesta).
+- [x] 2026-12-12: ricerca luoghi più precisa per gli indirizzi con civico (es. via Timavo 150, via Como 25 a Sesto San Giovanni) → vedi Decisions (bias locale, Nominatim su richiesta, civico approssimato sulla via).

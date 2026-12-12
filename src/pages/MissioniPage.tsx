@@ -48,6 +48,8 @@ export default function MissioniPage() {
   const listRef = useRef<HTMLDivElement>(null)
   const centeredOnUser = useRef(false)
   const reverseCtrl = useRef<AbortController | null>(null)
+  /** Indirizzo con civico scelto a mano: se poi tocchi la mappa lì vicino lo teniamo invece del reverse geocoding */
+  const lockedAddress = useRef<{ name: string; at: LatLng } | null>(null)
   const toast = useToast()
   const navigate = useNavigate()
   const { location } = useUserLocation()
@@ -201,7 +203,10 @@ export default function MissioniPage() {
             id="dove"
             getBias={() => (mapRef.current ? getCenter(mapRef.current) : undefined)}
             onSelect={(p) => {
-              placePin(p, p.context ? `${p.name}, ${p.context.split(', ').pop()}` : p.name)
+              const city = p.context.split(' · ')[0].split(', ').pop()
+              const name = city && city !== 'civico non mappato: pin sulla via' ? `${p.name}, ${city}` : p.name
+              lockedAddress.current = p.approx ? { name, at: p } : null
+              placePin(p, name)
               focus(p)
             }}
           />
@@ -280,7 +285,12 @@ export default function MissioniPage() {
         if (draft.pin) focus(draft.pin)
       }}
       onClick={(p) => {
-        placePin(p)
+        const lock = lockedAddress.current
+        if (lock && distanceMeters(lock.at, p) < 800) placePin(p, lock.name)
+        else {
+          lockedAddress.current = null
+          placePin(p)
+        }
         // su schermi stretti sposta la mappa così la card accanto al pin resta visibile
         if ((mapRef.current?.getContainer().clientWidth ?? 1000) < 640) focus(p, true)
       }}
