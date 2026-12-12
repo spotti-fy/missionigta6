@@ -12,6 +12,8 @@ interface Props {
   tag?: string
   /** Mostra lo stato "Anteprima" (missione non ancora salvata) */
   preview?: boolean
+  /** Testo di stato al posto di quello della missione (es. Fotocamera) */
+  statusText?: string
   className?: string
 }
 
@@ -42,7 +44,7 @@ const STYLES: Record<
   camera: {
     box: 'w-[min(460px,calc(100vw-32px))] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.5)]',
     kicker: 'text-sm',
-    title: 'text-[2.4rem] sm:text-[3rem]',
+    title: 'text-[2.1rem] sm:text-[3rem]',
     body: 'text-base sm:text-lg',
     footer: 'text-sm sm:text-base',
     heart: 20,
@@ -52,10 +54,10 @@ const STYLES: Record<
 }
 
 /** Card missione (§5): componente unico riusato su mappa, pagina missione e fotocamera. */
-export default function MissionCard({ mission, variant = 'map', tag, preview, className = '' }: Props) {
+export default function MissionCard({ mission, variant = 'map', tag, preview, statusText: statusOverride, className = '' }: Props) {
   const s = STYLES[variant]
   const category = getCategory(mission.category)
-  const statusText = preview ? 'Anteprima' : STATUS_LABEL[mission.status]
+  const statusText = statusOverride ?? (preview ? 'Anteprima' : STATUS_LABEL[mission.status])
 
   return (
     <article

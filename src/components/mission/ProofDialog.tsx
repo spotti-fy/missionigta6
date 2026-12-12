@@ -9,13 +9,15 @@ interface Props {
   busy: boolean
   onConfirm: (file: File | null) => void
   onClose: () => void
+  /** Foto già pronta (scatto della Fotocamera con "USA COME PROVA") */
+  initialFile?: File | null
 }
 
 const MAX_BYTES = 10 * 1024 * 1024
 
 /** Conferma "missione compiuta" con foto prova facoltativa (upload o Fotocamera). */
-export default function ProofDialog({ slug, busy, onConfirm, onClose }: Props) {
-  const [file, setFile] = useState<File | null>(null)
+export default function ProofDialog({ slug, busy, onConfirm, onClose, initialFile = null }: Props) {
+  const [file, setFile] = useState<File | null>(initialFile)
   const [preview, setPreview] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 

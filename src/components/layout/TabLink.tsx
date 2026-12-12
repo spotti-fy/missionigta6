@@ -22,7 +22,7 @@ export default function TabLink({ to, icon, children, end }: Props) {
         }`
       }
     >
-      {icon}
+      {icon && <span className="hidden min-[400px]:inline-flex">{icon}</span>}
       {children}
     </NavLink>
   )

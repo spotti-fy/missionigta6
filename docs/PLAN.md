@@ -79,13 +79,14 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] Coordinate arrotondate ~100 m, solo nome luogo
 
 ## FASE 7 — Tab Fotocamera (§8)
-- [ ] Scelta missione o "Missione personalizzata"
-- [ ] Card LIVE CAMERA con AVVIA FOTOCAMERA / USA FOTOCAMERA DEL DISPOSITIVO + nota privacy
-- [ ] Video live con card trascinabile in alto a sinistra
-- [ ] Switch modalità: MISSIONE COMPIUTA / WASTED / MISSIONE PERSONALIZZATA
-- [ ] MODIFICA, scatto, GIRA
-- [ ] Composizione su canvas → anteprima SALVA (PNG) / CONDIVIDI (Web Share file)
-- [ ] Fotocamera negata → toast
+- [x] Scelta missione o "Missione personalizzata"
+- [x] Card LIVE CAMERA con AVVIA FOTOCAMERA / USA FOTOCAMERA DEL DISPOSITIVO + nota privacy
+- [x] Video live con card trascinabile in alto a sinistra
+- [x] Switch modalità: MISSIONE COMPIUTA / WASTED / MISSIONE PERSONALIZZATA
+- [x] MODIFICA, scatto, GIRA
+- [x] Composizione su canvas → anteprima SALVA (PNG) / CONDIVIDI (Web Share file)
+- [x] Fotocamera negata → toast
+- [x] Extra: "USA COME PROVA" (sono il destinatario e la missione è accettata) → pagina missione con la conferma già pronta con lo scatto
 
 ## FASE 8 — Deploy (§12)
 - [ ] Push su GitHub (guida git remote add)
@@ -139,6 +140,9 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 5: testato in Playwright con Supabase simulato (anonimo → accedi per accettare; accetta → compiuta con foto → overlay; accetta → fallita → WASTED). Realtime non verificabile dall'ambiente cloud.
 - Fase 6: migration `004_public_missions.sql`: la policy SELECT non include più le missioni pubbliche (esponeva le coordinate esatte); il tab Globale legge solo da RPC `list_public_missions` (lat/lng arrotondate a 3 decimali ≈ 100 m, nickname, niente slug né id utenti) e `count_public_missions`. Segnalazioni con RPC `report_mission` (una per utente); una missione con 3 segnalazioni sparisce da Globale.
 - Fase 6: cluster con supercluster sui marker HTML (ricalcolati a fine pan/zoom); clic sul cluster = zoom. "Vicino a me" = entro 5 km dalla posizione del browser.
+- Fase 7: lo scatto è ridisegnato su canvas (lib/drawCard.ts: card e banner), non è uno screenshot del DOM; il banner live usa la stessa funzione, così anteprima e foto coincidono. Fotogramma ritagliato alle proporzioni dell'area foto (come object-cover), max 1920 px; frontale specchiata come nell'anteprima; WASTED = grigio calcolato a mano (ctx.filter non c'è su tutti i Safari). Sul video la card si riduce (≤ 62% larghezza / 42% altezza dell'area) per lasciare spazio al banner; si trascina con dito, mouse o frecce.
+- Fase 7: MODIFICA cambia titolo, nota, luogo e cuori solo per la foto (la missione salvata non cambia). ?missione=slug preseleziona la missione e la modalità MISSIONE COMPIUTA. "Usa come prova" passa il file in memoria (lib/proofHandoff.ts) a /m/slug?prova=1. Nessun upload dalla Fotocamera. Testato in Playwright con fotocamera finta di Chromium, file dal dispositivo e permesso negato.
+- Fase 7: su schermi sotto 400 px le icone dei tab nella barra in alto sono nascoste (con il contatore Globale le tab finivano sotto il chip utente).
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.

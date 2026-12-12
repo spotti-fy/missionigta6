@@ -1,6 +1,6 @@
 import { Check, Flag, Navigation, Skull } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import SplitLayout from '../components/layout/SplitLayout'
 import MissionMap from '../components/map/MissionMap'
@@ -21,6 +21,7 @@ import { useSoundPref } from '../hooks/useSoundPref'
 import { useUserLocation } from '../hooks/useUserLocation'
 import { appleMapsUrl, googleMapsUrl, isApplePlatform } from '../lib/directions'
 import { formatDistance } from '../lib/missionText'
+import { takePendingProof } from '../lib/proofHandoff'
 import { distanceMeters } from '../services/mapService'
 import { acceptMission, finishMission, getMissionBySlug, subscribeMissionChanges, type SharedMission } from '../services/missionService'
 import { uploadProof } from '../services/storageService'
@@ -50,6 +51,8 @@ export default function MissionPage() {
   const [overlay, setOverlay] = useState<'passed' | 'wasted' | null>(null)
   const [showShare, setShowShare] = useState(false)
   const [confirmFail, setConfirmFail] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const [proofFile, setProofFile] = useState<File | null>(null)
 
   const load = useCallback(async () => {
     if (mock || !isSupabaseConfigured) return
@@ -77,6 +80,21 @@ export default function MissionPage() {
       load()
     })
   }, [missionId, involved, isCreator, mock, toast, load])
+
+  // ?prova=1: arrivo dalla Fotocamera con "USA COME PROVA" → apri la conferma con lo scatto
+  const wantsProof = params.get('prova') === '1'
+  const canFinish = Boolean(shared && shared.isAssignee && shared.mission.status === 'accepted')
+  useEffect(() => {
+    if (!wantsProof || shared === undefined) return
+    const file = takePendingProof(slug)
+    setParams({}, { replace: true })
+    if (file && canFinish) {
+      setProofFile(file)
+      setProofOpen(true)
+    } else if (file) {
+      toast('Questa missione non può più ricevere una prova', 'error')
+    }
+  }, [wantsProof, shared, canFinish, slug, setParams, toast])
 
   if (shared === undefined) return <FullPageLoader text="Caricamento missione…" />
 
@@ -245,7 +263,18 @@ export default function MissionPage() {
   return (
     <>
       <SplitLayout panel={panel} map={map} action={action} />
-      {proofOpen && <ProofDialog slug={slug} busy={busy} onConfirm={(f) => finish('completed', f)} onClose={() => setProofOpen(false)} />}
+      {proofOpen && (
+        <ProofDialog
+          slug={slug}
+          busy={busy}
+          initialFile={proofFile}
+          onConfirm={(f) => finish('completed', f)}
+          onClose={() => {
+            setProofOpen(false)
+            setProofFile(null)
+          }}
+        />
+      )}
       {overlay && <ResultOverlay kind={overlay} reward={mission.reward} sound={sound} onDone={() => setOverlay(null)} />}
     </>
   )
