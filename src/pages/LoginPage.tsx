@@ -8,13 +8,15 @@ import { useToast } from '../components/ui/ToastContext'
 
 /** Login con magic link (§9). ?next= è la pagina a cui tornare dopo il login. */
 export default function LoginPage() {
-  const { user, configured, sendMagicLink } = useAuth()
+  const { user, configured, sendMagicLink, verifyCode } = useAuth()
   const [params] = useSearchParams()
   const rawNext = params.get('next') || '/'
   const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [verifying, setVerifying] = useState(false)
   const toast = useToast()
 
   if (user) return <Navigate to={next} replace />
@@ -30,6 +32,19 @@ export default function LoginPage() {
       toast(/rate|seconds/i.test(msg) ? 'Troppi tentativi, aspetta un minuto e riprova' : 'Invio non riuscito, controlla l’email e riprova', 'error')
     } finally {
       setSending(false)
+    }
+  }
+
+  const submitCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!sentTo) return
+    setVerifying(true)
+    try {
+      await verifyCode(sentTo, code)
+    } catch {
+      toast('Codice non valido o scaduto', 'error')
+    } finally {
+      setVerifying(false)
     }
   }
 
@@ -53,6 +68,23 @@ export default function LoginPage() {
             <p className="mt-2 text-sm text-muted">
               Abbiamo inviato un link magico a <span className="text-ink">{sentTo}</span>. Aprilo per entrare: tornerai direttamente qui.
             </p>
+            <form onSubmit={submitCode} className="mt-5 border-t border-line pt-4">
+              <FieldLabel htmlFor="codice">Oppure inserisci il codice dell’email</FieldLabel>
+              <div className="flex gap-2">
+                <input
+                  id="codice"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="123456"
+                  className="h-12 min-w-0 flex-1 rounded-sm border border-line bg-navy-700 px-3 tracking-[0.3em] text-ink placeholder:text-muted/60 focus:border-pink focus:outline-none"
+                />
+                <Button type="submit" disabled={code.length < 6 || verifying}>
+                  {verifying ? '…' : 'Entra'}
+                </Button>
+              </div>
+            </form>
             <Button variant="ghost" className="mt-3 px-0" onClick={() => setSentTo(null)}>
               Usa un’altra email
             </Button>

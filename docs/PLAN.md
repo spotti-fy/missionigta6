@@ -127,6 +127,7 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 4: "LE MIE MISSIONI" sta sotto il form ed è raggiungibile anche dal menu "NUOVA MISSIONE ▾". Attive = open + accepted. Eliminazione con conferma inline (niente dialog del browser).
 - Fase 4: /m/{slug} carica già la missione reale via RPC get_mission_by_slug (sola lettura); accetta/compiuta arrivano in Fase 5. Il tab Globale usa ancora dati finti fino alla Fase 6.
 - Fase 4: testato in Playwright con Supabase simulato (crea → link copiato, modifica, elimina, tab, 375px).
+- Fix login (dopo Fase 4): gli errori del link magico (scaduto/già usato) ora appaiono come toast; aggiunto accesso alternativo con codice numerico dell'email (`verifyOtp`), che richiede `{{ .Token }}` nei template email di Supabase.
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.

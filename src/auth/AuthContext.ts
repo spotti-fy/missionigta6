@@ -12,6 +12,8 @@ export interface AuthState {
   nickname: string | null
   needsNickname: boolean
   sendMagicLink: (email: string, nextPath: string) => Promise<void>
+  /** Accesso con il codice numerico ricevuto via email (alternativa al link) */
+  verifyCode: (email: string, code: string) => Promise<void>
   updateNickname: (nickname: string) => Promise<void>
   signOut: () => Promise<void>
 }
