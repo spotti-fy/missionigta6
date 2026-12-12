@@ -1,0 +1,115 @@
+# PLAN — Missioni
+
+Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funziona davvero.
+
+## Step A — Documenti
+- [x] /docs/SPEC.md salvato verbatim
+- [x] /docs/PLAN.md con fasi, checklist, Decisions, Extra requests
+- [x] CLAUDE.md nella root (regole, stack, comandi)
+
+## FASE 1 — Fondamenta (§1, §2, §5)
+- [x] Progetto Vite + React + TypeScript
+- [x] Tailwind configurato con i colori del design system
+- [x] lucide-react e react-router installati
+- [x] Variabili CSS: --navy-900, --navy-800, --navy-700, --line, --pink, --pink-light, --ink, --muted, --gold, --red
+- [x] Font Google: Barlow Condensed 700/800 (titoli, tab, bottoni, label uppercase con letter-spacing), Figtree 400–600 (testo)
+- [x] Angoli squadrati 2–4px, bordi 1px, ombre solo sotto card flottanti
+- [x] Label campi: piccole, uppercase, condensed, muted
+- [x] Top bar navy full width con tab centrate MISSIONI | 🌐 GLOBALE (n) | 📷 FOTOCAMERA; attiva = testo rosa + sottolineatura rosa
+- [x] User chip a destra (quadrato rosa con iniziale + nickname + chevron) con menu: Modifica nickname, Le mie ricompense, Esci
+- [x] Routing: / (Missioni), /globale, /fotocamera, /m/:slug, 404
+- [x] Layout desktop ≥900px: pannello sinistro 380–420px (navy-800) + area mappa a riempire
+- [x] Layout mobile: mappa sopra (~50vh), pannello sotto scrollabile, bottone primario sticky in basso
+- [x] Nessuno scroll orizzontale a 375px; input 16px su mobile
+- [x] Componente MissionCard (props mission, variant "map" | "large" | "camera"): bordo superiore rosa 3px, tag rosa opzionale, riga piccola rosa, quadrato rosa con iniziale + titolo grande, "+♥… {Mittente} apprezzerà / molto / tantissimo", dettagli, divider, footer luogo + stato
+- [x] Dati finti per MissionCard e placeholder mappa
+- [x] prefers-reduced-motion rispettato
+- [x] npm run build senza errori
+- [x] Commit "Fase 1: Fondamenta"
+
+## FASE 2 — Mappa reale (§3)
+- [ ] MapLibre GL + OpenFreeMap (style liberty), attribution "OpenFreeMap © OpenStreetMap" visibile
+- [ ] Restyle GTA a runtime: acqua #29a3d0, terra #e6e9ef, edifici più scuri, parchi #8fc98a, strade principali crema, label con alone bianco, POI nascosti
+- [ ] Centro: geolocalizzazione o Roma (41.8986, 12.4768), zoom 13
+- [ ] Overlay "TOCCA LA MAPPA PER METTERE IL PIN"
+- [ ] Tap/click mette o sposta il pin + reverse geocoding
+- [ ] Marker HTML custom: goccia navy, bordo bianco, icona categoria rosa, badge cuore, anello tratteggiato rotante (off con reduced-motion); compiuta grigio, fallita rosso
+- [ ] MissionCard popup accanto al pin attivo; distanza sotto il pin ("1,1 km")
+- [ ] Ricerca Photon con debounce 300ms, bias sul centro mappa, dropdown nome + città, flyTo + pin; errori → toast
+- [ ] Provider dietro src/services/mapService.ts e geocodeService.ts
+- [ ] Skeleton di caricamento mappa
+
+## FASE 3 — Backend e login (§9, §10)
+- [ ] .env.local (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) in .gitignore + .env.example
+- [ ] supabase/migrations/001_init.sql idempotente: profiles, missions, reports, check, trigger profilo su signup
+- [ ] RLS SELECT/INSERT/UPDATE/DELETE come da §10
+- [ ] RPC get_mission_by_slug (security definer, anon) e accept_mission
+- [ ] Bucket storage "proofs" privato + policy (creator e assignee)
+- [ ] Realtime abilitato su missions
+- [ ] Auth magic link + ritorno alla pagina di provenienza
+- [ ] Schermata nickname obbligatoria al primo login (max 20)
+- [ ] Mai mostrare id grezzi
+- [ ] Profilo: cuori guadagnati, missioni compiute/fallite, cuori dati
+- [ ] src/services/storageService.ts
+
+## FASE 4 — Creazione missione (§4)
+- [ ] Header "NUOVA MISSIONE ▾" + sottotitolo; toggle PRIVATA/PUBBLICA; matita per nome mittente
+- [ ] Campo DOVE (ricerca)
+- [ ] MISSIONE (max 40), PER (default "Lui")
+- [ ] CATEGORIA 4×2 con icone; selezionata rosa pieno
+- [ ] RICOMPENSA ♥/♥♥/♥♥♥ + "+ NOTA" → textarea Dettagli (max 160)
+- [ ] Anteprima live sulla mappa con tag "NUOVA MISSIONE"
+- [ ] "CONDIVIDI MISSIONE" sticky, disabilitato senza pin + titolo; salva, slug 8 caratteri, Web Share o copia + toast "Link copiato"
+- [ ] "LE MIE MISSIONI": tab Attive/Compiute/Fallite, righe, click → flyTo + card; modifica/elimina se open
+- [ ] Empty state italiano
+
+## FASE 5 — Ricevere una missione (§6)
+- [ ] /m/{slug} visibile senza login: mappa sul pin, card large, distanza, "APRI IN MAPPE"
+- [ ] "ACCETTA MISSIONE" (login richiesto) → accepted
+- [ ] "MISSIONE COMPIUTA" con foto prova opzionale (upload o Fotocamera precaricata)
+- [ ] Overlay MISSIONE COMPIUTA oro, ombra nera netta, "+♥♥♥ RISPETTO", scale-in ~2.5s, suono off di default
+- [ ] "HO FALLITO" → overlay WASTED rosso con sfondo desaturato
+- [ ] Realtime: il creatore vede i cambi stato con toast
+
+## FASE 6 — Tab Globale (§7)
+- [ ] Mappa + lista missioni pubbliche, conteggio nella tab
+- [ ] Pin clusterizzati, più recenti prima, chip filtro categoria, "Vicino a me" (5 km)
+- [ ] Solo nickname, mai email; bottone "Segnala"
+- [ ] Coordinate arrotondate ~100 m, solo nome luogo
+
+## FASE 7 — Tab Fotocamera (§8)
+- [ ] Scelta missione o "Missione personalizzata"
+- [ ] Card LIVE CAMERA con AVVIA FOTOCAMERA / USA FOTOCAMERA DEL DISPOSITIVO + nota privacy
+- [ ] Video live con card trascinabile in alto a sinistra
+- [ ] Switch modalità: MISSIONE COMPIUTA / WASTED / MISSIONE PERSONALIZZATA
+- [ ] MODIFICA, scatto, GIRA
+- [ ] Composizione su canvas → anteprima SALVA (PNG) / CONDIVIDI (Web Share file)
+- [ ] Fotocamera negata → toast
+
+## FASE 8 — Deploy (§12)
+- [ ] Push su GitHub (guida git remote add)
+- [ ] .github/workflows/deploy.yml: npm ci, build con secrets, FTP-Deploy-Action verso cartella configurabile
+- [ ] public/.htaccess con fallback SPA, base path Vite se sottocartella
+- [ ] Checklist italiana: secrets GitHub, account FTP cPanel, HTTPS, Supabase URL Configuration
+
+## FASE 9 — Rifinitura e controllo finale (§11)
+- [ ] 375px senza scroll orizzontale, input 16px
+- [ ] End-to-end: pin, ricerca, anteprima, link, ricevente, accetta → compiuta con overlay
+- [ ] Empty state italiani
+- [ ] Skeleton e toast (geocoding giù, fotocamera negata, offline)
+- [ ] prefers-reduced-motion
+- [ ] npm run build pulito
+- [ ] Rilettura SPEC.md voce per voce contro PLAN.md
+
+## Decisions
+- Tailwind v4 via @tailwindcss/vite; i colori sono definiti come CSS variables e mappati in `@theme`.
+- Nessun repository GitHub ancora: il codice è versionato con git in locale e una copia dei sorgenti è in /mnt/project-files/missioni/ (cartella condivisa del progetto). Il push avverrà in Fase 8 (o prima se l'utente aggiunge il repo).
+- In Fase 1 l'utente nel chip è finto ("Sammy"); il conteggio GLOBALE è finto (0) finché non c'è il backend.
+- Tab e toggle usano icone lucide (Globe, Camera, Lock) al posto delle emoji 🌐 📷 🔒, per resa uniforme su tutti i dispositivi (come negli screenshot di riferimento).
+- Breakpoint desktop `desk:` = 900px (Tailwind). Mobile: tutta la pagina scorre (mappa 50vh + pannello), bottone primario sticky.
+- La riga piccola rosa della MissionCard mostra la categoria (il modello dati non ha un "nome missione" separato dal titolo).
+- Stato 'open' mostrato come "In attesa"; "Anteprima" per la missione non ancora salvata (prop preview).
+- In Fase 1 l'area mappa è un placeholder stilizzato (griglia + pin finto + MissionCard) che verrà sostituito da MapLibre in Fase 2.
+
+## Extra requests
+- (nessuna per ora)
