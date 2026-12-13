@@ -117,6 +117,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (!first.error) return
     if (!/invalid login credentials/i.test(first.error.message)) throw first.error
     const up = await sb.auth.signUp({ email: clean, password })
+    // account già esistente ma senza questa password (creato con il codice): va attivato una volta
+    if (up.error && (up.error.code === 'user_already_exists' || /already registered|already exists/i.test(up.error.message))) throw new NeedsActivationError()
     if (up.error) throw up.error
     if (up.data.session) return
     // account creato prima, senza questa password (accesso con codice): va attivato una volta
