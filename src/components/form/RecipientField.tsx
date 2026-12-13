@@ -10,6 +10,8 @@ interface Props {
   assigneeId: string | null
   myId?: string
   maxLength: number
+  /** Missione già accettata: destinatario non modificabile */
+  disabled?: boolean
   onChange: (forLabel: string, assigneeId: string | null) => void
 }
 
@@ -20,7 +22,7 @@ const NONE = '__none__'
  * dell'utente). La missione viene assegnata a quell'account e gli arriva un'email.
  * Con un solo altro profilo (app per due) viene preselezionato.
  */
-export default function RecipientField({ label, forLabel, assigneeId, myId, maxLength, onChange }: Props) {
+export default function RecipientField({ label, forLabel, assigneeId, myId, maxLength, disabled, onChange }: Props) {
   const [profiles, setProfiles] = useState<PublicProfile[]>([])
   const onChangeRef = useRef(onChange)
   useEffect(() => {
@@ -52,12 +54,13 @@ export default function RecipientField({ label, forLabel, assigneeId, myId, maxL
         {assigneeId && <UserCheck size={15} className="pointer-events-none absolute left-2.5 text-pink" aria-hidden />}
         <select
           id="per"
+          disabled={disabled}
           value={assigneeId ?? NONE}
           onChange={(e) => {
             const p = options.find((o) => o.id === e.target.value)
             if (p) onChange(p.nickname.slice(0, maxLength), p.id)
           }}
-          className={`h-full w-full min-w-0 appearance-none bg-transparent pr-8 text-ink focus:outline-none ${assigneeId ? 'pl-8' : 'pl-2.5'}`}
+          className={`h-full w-full min-w-0 appearance-none bg-transparent pr-8 text-ink focus:outline-none disabled:opacity-70 ${assigneeId ? 'pl-8' : 'pl-2.5'}`}
         >
           {!assigneeId && (
             <option value={NONE} disabled>
@@ -72,7 +75,9 @@ export default function RecipientField({ label, forLabel, assigneeId, myId, maxL
         </select>
         <ChevronDown size={16} className="pointer-events-none absolute right-2.5 text-muted" aria-hidden />
       </div>
-      {assigneeId && <p className="mt-1 text-xs text-muted">Gli arriva nel suo account e via email.</p>}
+      {assigneeId && (
+        <p className="mt-1 text-xs text-muted">{disabled ? 'Missione già accettata: il destinatario non si cambia.' : 'Gli arriva nel suo account e via email.'}</p>
+      )}
     </div>
   )
 }

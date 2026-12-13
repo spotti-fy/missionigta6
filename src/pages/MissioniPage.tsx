@@ -277,6 +277,7 @@ export default function MissioniPage() {
             assigneeId={draft.assigneeId}
             myId={user?.id}
             maxLength={FOR_MAX}
+            disabled={Boolean(draft.editingId && draft.recipientLocked)}
             onChange={(forLabel, assigneeId) => update({ forLabel, assigneeId })}
           />
         </div>

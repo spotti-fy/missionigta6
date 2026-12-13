@@ -21,6 +21,8 @@ export interface MissionDraft {
   pin: DraftPin | null
   /** id della missione in modifica, null = nuova */
   editingId: string | null
+  /** In modifica una missione già accettata: il destinatario non si cambia */
+  recipientLocked?: boolean
 }
 
 const KEY = 'missioni.draft'
@@ -75,6 +77,7 @@ export function useMissionDraft() {
         visibility: m.visibility,
         pin: { lat: m.lat, lng: m.lng, placeName: m.placeName, resolving: false },
         editingId: m.id,
+        recipientLocked: m.status !== 'open',
       }),
     [],
   )

@@ -68,3 +68,15 @@ export async function listProfiles(excludeId?: string): Promise<PublicProfile[]>
   if (error) throw error
   return (data ?? []) as PublicProfile[]
 }
+
+export interface LoginProfile {
+  nickname: string
+  email: string
+}
+
+/** Profili tra cui scegliere nella pagina di accesso (RPC login_profiles, migration 007). */
+export async function listLoginProfiles(): Promise<LoginProfile[]> {
+  const { data, error } = await requireSupabase().rpc('login_profiles')
+  if (error) throw error
+  return Array.isArray(data) ? (data as LoginProfile[]) : []
+}

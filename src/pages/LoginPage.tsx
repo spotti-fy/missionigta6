@@ -1,10 +1,12 @@
 import { Mail } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { NeedsActivationError, useAuth } from '../auth/AuthContext'
 import Button from '../components/ui/Button'
 import FieldLabel from '../components/ui/FieldLabel'
 import { useToast } from '../components/ui/ToastContext'
+import SenderBadge from '../components/mission/SenderBadge'
+import { listLoginProfiles, type LoginProfile } from '../services/profileService'
 
 /**
  * Accesso con la sola email (scelta dell'utente). Il codice via email resta per attivare
@@ -17,6 +19,15 @@ export default function LoginPage() {
   // in "aggiungi profilo" resto qui finché non entra un account diverso da quello di partenza
   const [startId] = useState(() => (adding ? (user?.id ?? null) : null))
   const [codeMode, setCodeMode] = useState(false)
+  const [profiles, setProfiles] = useState<LoginProfile[]>([])
+  const [showEmail, setShowEmail] = useState(false)
+
+  useEffect(() => {
+    if (!configured) return
+    listLoginProfiles()
+      .then(setProfiles)
+      .catch(() => setProfiles([]))
+  }, [configured])
   const rawNext = params.get('next') || '/'
   const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
   const [email, setEmail] = useState('')
@@ -28,18 +39,20 @@ export default function LoginPage() {
 
   if (user && (!adding || user.id !== startId)) return <Navigate to={next} replace />
 
-  const quickLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const quickLogin = async (e?: React.FormEvent, asEmail?: string) => {
+    e?.preventDefault()
+    const target = asEmail ?? email
+    if (asEmail) setEmail(asEmail)
     setSending(true)
     try {
-      await signInWithEmail(email)
+      await signInWithEmail(target)
     } catch (err) {
       if (err instanceof NeedsActivationError) {
         toast('Primo accesso con la nuova modalità: ti mando un codice via email, solo per questa volta')
         setCodeMode(true)
         try {
-          await sendMagicLink(email, next)
-          setSentTo(email.trim())
+          await sendMagicLink(target, next)
+          setSentTo(target.trim())
         } catch {
           toast('Invio del codice non riuscito, riprova tra un minuto', 'error')
         }
@@ -119,6 +132,29 @@ export default function LoginPage() {
             <Button variant="ghost" className="mt-3 px-0" onClick={() => setSentTo(null)}>
               Usa un’altra email
             </Button>
+          </div>
+        ) : profiles.filter((p) => p.email !== user?.email).length > 0 && !showEmail && !codeMode ? (
+          <div className="mt-5">
+            <p className="mb-3 text-sm text-muted">{adding ? 'Quale profilo aggiungi?' : 'Chi sei?'}</p>
+            <div className="flex flex-col gap-2">
+              {profiles
+                .filter((p) => p.email !== user?.email)
+                .map((p) => (
+                  <button
+                    key={p.email}
+                    type="button"
+                    disabled={sending}
+                    onClick={() => quickLogin(undefined, p.email)}
+                    className="flex min-h-14 items-center gap-3 rounded-sm border border-line bg-navy-700 px-3 text-left hover:border-pink disabled:opacity-60"
+                  >
+                    <SenderBadge name={p.nickname} size="md" />
+                    <span className="font-display text-2xl font-extrabold uppercase">{p.nickname}</span>
+                  </button>
+                ))}
+            </div>
+            <button type="button" onClick={() => setShowEmail(true)} className="mt-4 text-sm text-muted underline hover:text-ink">
+              Entra con un’altra email
+            </button>
           </div>
         ) : (
           <form onSubmit={codeMode ? submit : quickLogin} className="mt-5">

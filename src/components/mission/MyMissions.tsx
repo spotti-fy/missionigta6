@@ -90,7 +90,7 @@ const MyMissions = forwardRef<HTMLDivElement, Props>(function MyMissions(
                   actions={
                     <RowActions
                       onShare={() => onShare(m)}
-                      onEdit={m.status === 'open' ? () => onEdit(m) : undefined}
+                      onEdit={m.status === 'open' || m.status === 'accepted' ? () => onEdit(m) : undefined}
                       onDelete={m.status === 'open' ? () => onDelete(m) : undefined}
                     />
                   }

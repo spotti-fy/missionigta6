@@ -106,7 +106,7 @@ export async function createMission(input: MissionInput): Promise<Mission> {
 }
 
 export async function updateMission(id: string, input: MissionInput): Promise<Mission> {
-  const { data, error } = await requireSupabase().from('missions').update(toRow(input)).eq('id', id).eq('status', 'open').select(SELECT).maybeSingle()
+  const { data, error } = await requireSupabase().from('missions').update(toRow(input)).eq('id', id).in('status', ['open', 'accepted']).select(SELECT).maybeSingle()
   if (error) throw error
   if (!data) throw new Error('La missione non è più modificabile')
   return rowToMission(data as unknown as MissionRow)
