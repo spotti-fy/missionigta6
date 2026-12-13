@@ -59,3 +59,12 @@ export async function searchProfiles(query: string, excludeId?: string): Promise
   if (error) throw error
   return (data ?? []) as PublicProfile[]
 }
+
+/** Tutti i profili registrati con un nickname (per il menu PER), escluso il mio. */
+export async function listProfiles(excludeId?: string): Promise<PublicProfile[]> {
+  let req = requireSupabase().from('profiles').select('id, nickname').not('nickname', 'is', null).order('nickname').limit(200)
+  if (excludeId) req = req.neq('id', excludeId)
+  const { data, error } = await req
+  if (error) throw error
+  return (data ?? []) as PublicProfile[]
+}

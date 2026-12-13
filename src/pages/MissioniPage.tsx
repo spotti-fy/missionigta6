@@ -23,10 +23,12 @@ import NoteField from '../components/form/NoteField'
 import RewardPicker from '../components/form/RewardPicker'
 import TextField from '../components/form/TextField'
 import RecipientField from '../components/form/RecipientField'
+import HomePlace from '../components/form/HomePlace'
 import ShareLinkBox from '../components/mission/ShareLinkBox'
 import Button from '../components/ui/Button'
 import FieldLabel from '../components/ui/FieldLabel'
 import { useToast } from '../components/ui/ToastContext'
+import { isSupabaseConfigured } from '../services/supabaseClient'
 import { cardOffset } from '../hooks/useCardOffset'
 import { useMissionDraft } from '../hooks/useMissionDraft'
 import { useMyMissions } from '../hooks/useMyMissions'
@@ -244,9 +246,21 @@ export default function MissioniPage() {
               <span className={`truncate ${draft.pin.resolving ? 'text-muted' : ''}`}>{draft.pin.placeName}</span>
             </p>
           )}
+          {user && isSupabaseConfigured && (
+            <HomePlace
+              userId={user.id}
+              pin={draft.pin}
+              onToast={toast}
+              onPick={(h) => {
+                lockedAddress.current = null
+                placePin(h, h.placeName)
+                focus(h)
+              }}
+            />
+          )}
         </div>
 
-        <div className="grid grid-cols-[1fr_118px] gap-2.5">
+        <div className="grid gap-2.5">
           <TextField
             id="missione"
             label="Missione"

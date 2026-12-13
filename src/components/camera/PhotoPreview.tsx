@@ -56,7 +56,7 @@ export default function PhotoPreview({ blob, fileName, shareTitle, canUseAsProof
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex flex-col bg-navy-900/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="Anteprima foto">
+    <div className="fixed inset-0 z-[90] flex flex-col bg-navy-900/95 p-4 pb-[max(2rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="Anteprima foto">
       <div className="flex min-h-0 flex-1 items-center justify-center">
         {url && <img src={url} alt="Foto con la card della missione" className="max-h-full max-w-full rounded-sm border border-line object-contain shadow-[0_14px_40px_rgba(0,0,0,0.5)]" />}
       </div>
@@ -69,7 +69,7 @@ export default function PhotoPreview({ blob, fileName, shareTitle, canUseAsProof
         </Button>
         {canUseAsProof && (
           <Button className="col-span-2 !bg-gold !text-navy-900 hover:!brightness-110" onClick={() => onUseAsProof(file)} icon={<Flag size={18} aria-hidden />}>
-            Usa come prova
+            Usa come prova e concludi
           </Button>
         )}
         <Button variant="ghost" className="col-span-2" onClick={onRetake} icon={<RotateCcw size={18} aria-hidden />}>

@@ -22,6 +22,7 @@ import { useUserLocation } from '../hooks/useUserLocation'
 import { appleMapsUrl, googleMapsUrl, isApplePlatform } from '../lib/directions'
 import { formatDistance } from '../lib/missionText'
 import { takePendingProof } from '../lib/proofHandoff'
+import { compressImage } from '../lib/compressImage'
 import { distanceMeters } from '../services/mapService'
 import { acceptMission, finishMission, getMissionBySlug, subscribeMissionChanges, type SharedMission } from '../services/missionService'
 import { uploadProof } from '../services/storageService'
@@ -53,6 +54,7 @@ export default function MissionPage() {
   const [confirmFail, setConfirmFail] = useState(false)
   const [params, setParams] = useSearchParams()
   const [proofFile, setProofFile] = useState<File | null>(null)
+  const [proofError, setProofError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     if (mock || !isSupabaseConfigured) return
@@ -133,21 +135,28 @@ export default function MissionPage() {
 
   const finish = async (status: 'completed' | 'failed', file?: File | null) => {
     setBusy(true)
+    setProofError(null)
     try {
       let proofPath: string | null = null
       if (file) {
         try {
-          proofPath = await uploadProof(mission.id, file)
-        } catch {
-          toast('Foto non caricata, la missione viene chiusa senza prova', 'error')
+          proofPath = await uploadProof(mission.id, await compressImage(file))
+        } catch (e) {
+          // non chiudo la missione: l'utente sceglie se riprovare o concludere senza foto
+          setProofError(`Foto non caricata (${(e as Error).message || 'errore'}). Riprova oppure togli la foto e concludi senza.`)
+          return
         }
       }
       await finishMission(slug, status, proofPath)
       setProofOpen(false)
+      setProofFile(null)
+      setConfirmFail(false)
       setOverlay(status === 'completed' ? 'passed' : 'wasted')
       await load()
     } catch (e) {
-      toast((e as Error).message, 'error')
+      const msg = (e as Error).message || 'Operazione non riuscita'
+      if (proofOpen) setProofError(`Missione non conclusa: ${msg}`)
+      else toast(msg, 'error')
     } finally {
       setBusy(false)
     }
@@ -268,10 +277,12 @@ export default function MissionPage() {
           slug={slug}
           busy={busy}
           initialFile={proofFile}
+          error={proofError}
           onConfirm={(f) => finish('completed', f)}
           onClose={() => {
             setProofOpen(false)
             setProofFile(null)
+            setProofError(null)
           }}
         />
       )}
