@@ -27,6 +27,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data.session?.user ?? null)
       remember(data.session)
       setReady(true)
+      // sessione rimasta nel browser di un account che non esiste più (es. utente cancellato in Supabase)
+      if (data.session) {
+        const staleId = data.session.user.id
+        supabase!.auth.getUser().then(({ error: userError }) => {
+          if (userError && (userError.status === 401 || userError.status === 403 || /not.?found|does not exist/i.test(userError.message))) {
+            setAccounts(removeAccount(staleId))
+            supabase!.auth.signOut({ scope: 'local' })
+            toast('Questo profilo non esiste più: entra di nuovo con la tua email', 'error')
+          }
+        })
+      }
       if (urlError || error) {
         console.warn('[auth]', urlError ?? error)
         toast(authErrorMessage(urlError ?? error?.message ?? ''), 'error')

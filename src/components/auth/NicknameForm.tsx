@@ -12,7 +12,7 @@ interface Props {
 
 /** Campo nickname (max 20) con salvataggio sul profilo. */
 export default function NicknameForm({ submitLabel = 'Salva', onDone }: Props) {
-  const { nickname, updateNickname } = useAuth()
+  const { nickname, updateNickname, signOut } = useAuth()
   const [value, setValue] = useState(nickname ?? '')
   const [saving, setSaving] = useState(false)
   const toast = useToast()
@@ -29,6 +29,12 @@ export default function NicknameForm({ submitLabel = 'Salva', onDone }: Props) {
     } catch (err) {
       const e = err as { message?: string; code?: string }
       console.error('[nickname]', err)
+      if (e.code === '23503') {
+        // l'account della sessione non esiste più nel database: si rientra da capo
+        await signOut()
+        toast('Il tuo accesso era scaduto: entra di nuovo con la tua email', 'error')
+        return
+      }
       toast(`Impossibile salvare il nickname: ${e.message ?? 'errore sconosciuto'}${e.code ? ` (${e.code})` : ''}`, 'error')
     } finally {
       setSaving(false)
