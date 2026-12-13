@@ -9,7 +9,7 @@ import { useToast } from '../ui/ToastContext'
 
 /** Chip utente: quadrato rosa con iniziale + nickname + chevron → menu. Se non loggato: ACCEDI. */
 export default function UserChip() {
-  const { user, nickname, signOut } = useAuth()
+  const { user, nickname, signOut, switchAccount, otherAccounts } = useAuth()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const toast = useToast()
@@ -62,11 +62,21 @@ export default function UserChip() {
       </button>
       {open && (
         <UserMenu
+          others={otherAccounts}
           onSelect={async (action) => {
             setOpen(false)
-            if (action === 'nickname') navigate('/profilo?modifica=1')
-            else if (action === 'rewards') navigate('/profilo')
-            else {
+            if (action.type === 'nickname') navigate('/profilo?modifica=1')
+            else if (action.type === 'rewards') navigate('/profilo')
+            else if (action.type === 'add') navigate(`/accedi?aggiungi=1&next=${encodeURIComponent(currentAppPath(location))}`)
+            else if (action.type === 'switch') {
+              try {
+                await switchAccount(action.userId)
+                const to = otherAccounts.find((a) => a.userId === action.userId)
+                toast(`Ora sei ${to?.nickname ?? 'nell’altro profilo'}`, 'success')
+              } catch (e) {
+                toast((e as Error).message, 'error')
+              }
+            } else {
               navigate('/')
               await signOut()
               toast('Sei uscito')

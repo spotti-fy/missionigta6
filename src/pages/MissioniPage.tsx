@@ -14,6 +14,7 @@ import { PencilButton } from '../components/mission/PanelHeader'
 import NewMissionMenu from '../components/mission/NewMissionMenu'
 import SenderNameEditor from '../components/mission/SenderNameEditor'
 import VisibilityToggle from '../components/mission/VisibilityToggle'
+import { FEATURES } from '../config/features'
 import MyMissions from '../components/mission/MyMissions'
 import ForMeList from '../components/mission/ForMeList'
 import { useAssignedMissions } from '../hooks/useAssignedMissions'
@@ -139,7 +140,7 @@ export default function MissioniPage() {
         forLabel: draft.forLabel,
         senderName,
         status: 'open',
-        visibility: draft.visibility,
+        visibility: FEATURES.globale ? draft.visibility : 'private',
         createdAt: new Date().toISOString(),
       }
     : null
@@ -163,7 +164,7 @@ export default function MissioniPage() {
       category: draft.category,
       reward: draft.reward,
       note: draft.showNote ? draft.note : null,
-      visibility: draft.visibility,
+      visibility: FEATURES.globale ? draft.visibility : 'private',
       assigneeId: draft.assigneeId,
     }
     setSaving(true)
@@ -217,7 +218,7 @@ export default function MissioniPage() {
           <p className="mt-1.5 text-sm text-muted">Metti un pin e dai un nome alla missione</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <VisibilityToggle value={draft.visibility} onChange={(visibility) => update({ visibility })} />
+          {FEATURES.globale && <VisibilityToggle value={draft.visibility} onChange={(visibility) => update({ visibility })} />}
           <PencilButton label="Modifica nome mittente" onClick={() => setEditingSender((v) => !v)} />
         </div>
       </div>

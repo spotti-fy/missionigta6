@@ -1,15 +1,22 @@
 import { Mail } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
-import { useAuth } from '../auth/AuthContext'
+import { NeedsActivationError, useAuth } from '../auth/AuthContext'
 import Button from '../components/ui/Button'
 import FieldLabel from '../components/ui/FieldLabel'
 import { useToast } from '../components/ui/ToastContext'
 
-/** Login con magic link (§9). ?next= è la pagina a cui tornare dopo il login. */
+/**
+ * Accesso con la sola email (scelta dell'utente). Il codice via email resta per attivare
+ * una volta i profili creati prima. ?next= = pagina a cui tornare; ?aggiungi=1 = aggiungi un profilo.
+ */
 export default function LoginPage() {
-  const { user, configured, sendMagicLink, verifyCode } = useAuth()
+  const { user, configured, sendMagicLink, verifyCode, signInWithEmail } = useAuth()
   const [params] = useSearchParams()
+  const adding = params.get('aggiungi') === '1'
+  // in "aggiungi profilo" resto qui finché non entra un account diverso da quello di partenza
+  const [startId] = useState(() => (adding ? (user?.id ?? null) : null))
+  const [codeMode, setCodeMode] = useState(false)
   const rawNext = params.get('next') || '/'
   const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
   const [email, setEmail] = useState('')
@@ -19,7 +26,31 @@ export default function LoginPage() {
   const [verifying, setVerifying] = useState(false)
   const toast = useToast()
 
-  if (user) return <Navigate to={next} replace />
+  if (user && (!adding || user.id !== startId)) return <Navigate to={next} replace />
+
+  const quickLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSending(true)
+    try {
+      await signInWithEmail(email)
+    } catch (err) {
+      if (err instanceof NeedsActivationError) {
+        toast('Primo accesso con la nuova modalità: ti mando un codice via email, solo per questa volta')
+        setCodeMode(true)
+        try {
+          await sendMagicLink(email, next)
+          setSentTo(email.trim())
+        } catch {
+          toast('Invio del codice non riuscito, riprova tra un minuto', 'error')
+        }
+      } else {
+        const msg = (err as Error).message || ''
+        toast(/signups? not allowed|disabled/i.test(msg) ? 'Questa email non è tra i profili registrati' : `Accesso non riuscito: ${msg}`, 'error')
+      }
+    } finally {
+      setSending(false)
+    }
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -90,8 +121,14 @@ export default function LoginPage() {
             </Button>
           </div>
         ) : (
-          <form onSubmit={submit} className="mt-5">
-            <p className="mb-4 text-sm text-muted">Ti mandiamo un link via email: niente password.</p>
+          <form onSubmit={codeMode ? submit : quickLogin} className="mt-5">
+            <p className="mb-4 text-sm text-muted">
+              {adding
+                ? 'Aggiungi un profilo a questo dispositivo: inserisci la sua email. Quello di adesso resta memorizzato.'
+                : codeMode
+                  ? 'Ti mandiamo un link e un codice via email.'
+                  : 'Basta la tua email: niente password, niente codici.'}
+            </p>
             <FieldLabel htmlFor="email">Email</FieldLabel>
             <input
               id="email"
@@ -105,8 +142,11 @@ export default function LoginPage() {
               className="h-12 w-full rounded-sm border border-line bg-navy-700 px-3 text-ink placeholder:text-muted/80 focus:border-pink focus:outline-none"
             />
             <Button type="submit" block className="mt-4" disabled={sending || !email.includes('@')}>
-              {sending ? 'Invio…' : 'Invia link magico'}
+              {sending ? 'Un attimo…' : codeMode ? 'Invia codice' : 'Entra'}
             </Button>
+            <button type="button" onClick={() => setCodeMode((c) => !c)} className="mt-3 text-sm text-muted underline hover:text-ink">
+              {codeMode ? 'Torna all’accesso con la sola email' : 'Problemi? Entra con un codice via email'}
+            </button>
           </form>
         )}
       </div>

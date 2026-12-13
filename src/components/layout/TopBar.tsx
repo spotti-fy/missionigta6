@@ -1,5 +1,6 @@
 import { Camera, Globe } from 'lucide-react'
 import TabLink from './TabLink'
+import { FEATURES } from '../../config/features'
 import UserChip from './UserChip'
 
 interface Props {
@@ -14,9 +15,11 @@ export default function TopBar({ globalCount }: Props) {
         <TabLink to="/" end>
           Missioni
         </TabLink>
-        <TabLink to="/globale" icon={<Globe size={16} className="sm:size-5" aria-hidden />}>
-          Globale{globalCount !== null && ` (${globalCount})`}
-        </TabLink>
+        {FEATURES.globale && (
+          <TabLink to="/globale" icon={<Globe size={16} className="sm:size-5" aria-hidden />}>
+            Globale{globalCount !== null && ` (${globalCount})`}
+          </TabLink>
+        )}
         <TabLink to="/fotocamera" icon={<Camera size={16} className="sm:size-5" aria-hidden />}>
           Fotocamera
         </TabLink>

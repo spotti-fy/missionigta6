@@ -1,10 +1,11 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider'
 import AppShell from './components/layout/AppShell'
 import RequireAuth from './components/auth/RequireAuth'
 import ToastProvider from './components/ui/ToastProvider'
 import MissioniPage from './pages/MissioniPage'
 import GlobalePage from './pages/GlobalePage'
+import { FEATURES } from './config/features'
 import FotocameraPage from './pages/FotocameraPage'
 import MissionPage from './pages/MissionPage'
 import LoginPage from './pages/LoginPage'
@@ -19,7 +20,7 @@ export default function App() {
           <Routes>
             <Route element={<AppShell />}>
               <Route index element={<MissioniPage />} />
-              <Route path="globale" element={<GlobalePage />} />
+              <Route path="globale" element={FEATURES.globale ? <GlobalePage /> : <Navigate to="/" replace />} />
               <Route path="fotocamera" element={<FotocameraPage />} />
               <Route path="m/:slug" element={<MissionPage />} />
               <Route path="accedi" element={<LoginPage />} />
