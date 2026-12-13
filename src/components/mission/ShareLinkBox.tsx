@@ -31,7 +31,7 @@ export default function ShareLinkBox({ mission, heading = 'Missione creata', onC
         value={url}
         onFocus={(e) => e.currentTarget.select()}
         aria-label="Link della missione"
-        className="mt-2 h-10 w-full rounded-sm border border-line bg-navy-700 px-3 text-sm text-ink focus:border-pink focus:outline-none"
+        className="mt-2 h-10 w-full rounded-sm border border-line bg-navy-700 px-3 text-base text-ink focus:border-pink focus:outline-none"
       />
       <div className="mt-3 flex gap-2">
         {canNativeShare && (

@@ -96,13 +96,13 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [ ] Verifica dal vivo sull'indirizzo workers.dev (la fa l'utente: Cloudflare e Supabase non sono raggiungibili dall'ambiente cloud)
 
 ## FASE 9 — Rifinitura e controllo finale (§11)
-- [ ] 375px senza scroll orizzontale, input 16px
-- [ ] End-to-end: pin, ricerca, anteprima, link, ricevente, accetta → compiuta con overlay
-- [ ] Empty state italiani
-- [ ] Skeleton e toast (geocoding giù, fotocamera negata, offline)
-- [ ] prefers-reduced-motion
-- [ ] npm run build pulito
-- [ ] Rilettura SPEC.md voce per voce contro PLAN.md
+- [x] 375px senza scroll orizzontale, input 16px (controllo automatico su tutte le pagine, con e senza login)
+- [x] End-to-end: pin, ricerca, anteprima, link, ricevente, accetta → compiuta con overlay (Playwright con servizi simulati; dal vivo verificato dall'utente dopo il deploy)
+- [x] Empty state italiani
+- [x] Skeleton e toast (geocoding giù, fotocamera negata, offline)
+- [x] prefers-reduced-motion
+- [x] npm run build pulito
+- [x] Rilettura SPEC.md voce per voce contro PLAN.md
 
 ## Decisions
 - Tailwind v4 via @tailwindcss/vite; i colori sono definiti come CSS variables e mappati in `@theme`.
@@ -145,6 +145,8 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - Fase 7: MODIFICA cambia titolo, nota, luogo e cuori solo per la foto (la missione salvata non cambia). ?missione=slug preseleziona la missione e la modalità MISSIONE COMPIUTA. "Usa come prova" passa il file in memoria (lib/proofHandoff.ts) a /m/slug?prova=1. Nessun upload dalla Fotocamera. Testato in Playwright con fotocamera finta di Chromium, file dal dispositivo e permesso negato.
 - Fase 7: su schermi sotto 400 px le icone dei tab nella barra in alto sono nascoste (con il contatore Globale le tab finivano sotto il chip utente).
 - Fase 8: hosting cambiato da cPanel/FTP a Cloudflare Pages su richiesta dell'utente (2026-12-12): gratis, HTTPS automatico, build dal repo GitHub. Niente workflow GitHub Actions né .htaccess. Le variabili VITE_SUPABASE_* stanno nelle impostazioni del progetto Pages (lette solo in build). L'utente ha creato il progetto come Worker (Workers Builds, ora proposto da Cloudflare per i nuovi progetti Git): aggiunto wrangler.jsonc con soli file statici e fallback SPA; il nome `missionigta6` deve coincidere con quello del Worker.
+- Fase 9: toast "Sei offline…" / "Di nuovo online" (hook useOfflineToast in AppShell). Campo link del riquadro di condivisione portato a 16 px. Le chip filtro di Globale scorrono in orizzontale dentro il loro contenitore (voluto, la pagina non scorre).
+- Fase 9, rilettura SPEC: differenze volute e documentate sopra: centro mappa Sesto San Giovanni (richiesta utente), Photon con lang=default (il server pubblico rifiuta lang=it), SELECT pubblico solo via RPC con coordinate arrotondate (privacy §7), hosting Cloudflare invece di cPanel (richiesta utente). Restano avvisi lint non bloccanti (set-state-in-effect, MapMarker).
 
 ## Extra requests
 - 2026-12-12: città principale / centro predefinito della mappa = Sesto San Giovanni (MI), 45.5336, 9.2342 (al posto di Roma, §3). Anche i dati finti sono spostati lì.
