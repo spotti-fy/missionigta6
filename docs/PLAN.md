@@ -157,4 +157,4 @@ Fonte di verità insieme a /docs/SPEC.md. Spuntare "- [x]" solo ciò che funzion
 - [x] 2026-12-13: luogo "Casa" per la scelta rapida in DOVE. Salvato per account in Supabase (tabella saved_places, solo il proprietario lo vede), non nel codice: il repo è pubblico. Si imposta una volta con "Salva questo punto come Casa" (indirizzo modificabile, es. Via Timavo 200). Migration 005.
 - [x] 2026-12-13: PER come menu a tendina con tutti i profili registrati (più "Scrivi un nome…" per il testo libero).
 - [x] 2026-12-13: email al destinatario quando una missione gli viene assegnata: trigger su missions → pg_net → API Brevo, chiave e mittente nel Vault di Supabase (docs/EMAIL.md). Testato su Postgres locale con pg_net e Vault simulati; l'invio reale lo verifica l'utente.
-
+- [x] 2026-12-13: email inviate dal Gmail dell'utente invece che da Brevo (app usata solo in due): trigger → pg_net → web app Google Apps Script (MailApp, gira col suo account) protetta da parola segreta; URL e segreto nel Vault. Niente SMTP (pg_net parla solo HTTP) né password per app. Migration 006, script in docs/apps-script/Code.gs.
