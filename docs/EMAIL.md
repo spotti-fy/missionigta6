@@ -17,6 +17,7 @@ Se dà errore su `pg_net`: **Database → Extensions** → attiva `pg_net`, poi 
    - Esegui come: **Me**
    - Chi ha accesso: **Chiunque**
    - **Esegui il deployment** → copia l'**URL dell'app web** (finisce con `/exec`).
+6. Controllo: apri quell'URL nel browser. Deve comparire "Missioni email attivo, versione 2". Se vedi un errore o una versione vecchia, il deployment non è aggiornato (vedi sotto).
 
 ## 3. Segreti in Supabase
 SQL Editor, esegui sostituendo i valori (restano solo nel Vault di Supabase, non vanno nel codice né in chat):
@@ -29,12 +30,13 @@ Per cambiare un valore più avanti:
 ```sql
 select vault.update_secret((select id from vault.secrets where name = 'missioni_mail_webhook'), 'nuovo-valore');
 ```
-Se in futuro modifichi lo script, usa **Gestisci deployment → modifica → Nuova versione**: così l'URL resta lo stesso.
+**Ogni volta che modifichi lo script** (anche solo la parola segreta) devi ripubblicarlo: **Esegui il deployment → Gestisci deployment → matita → Versione: Nuova versione → Esegui il deployment**. L'URL resta lo stesso; senza questo passaggio Google continua a usare la versione vecchia.
 
 ## 4. Prova
 Crea una missione e nel campo PER scegli il profilo della tua ragazza: entro qualche secondo le arriva "Nuova missione per te: …" dal tuo indirizzo Gmail.
 Non arriva niente? In SQL Editor: `select status_code, content from net._http_response order by created desc limit 5;`
 - `negato` = la parola segreta nello script e nel Vault non coincidono;
+- `... is not defined` = nello script la parola segreta è scritta senza apici: deve essere `const SEGRETO = 'LaTuaParola';`, poi Nuova versione del deployment;
 - nessuna riga = segreti mancanti o PER scritto a mano;
 - 302 è normale (Google reindirizza dopo aver eseguito lo script).
 

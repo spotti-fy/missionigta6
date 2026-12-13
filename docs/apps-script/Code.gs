@@ -4,7 +4,13 @@
  * Sostituisci SEGRETO con una parola lunga a caso: la stessa va nel Vault di Supabase
  * come missioni_mail_secret. Non pubblicare questo file con il segreto vero.
  */
-const SEGRETO = 'CAMBIAMI-con-una-parola-lunga-a-caso';
+const SEGRETO = 'CAMBIAMI-con-una-parola-lunga-a-caso'; // tra apici: 'LaTuaParola'
+const VERSIONE = 2;
+
+/** Apri l'URL /exec nel browser: se vedi questa scritta, il deployment è quello giusto. */
+function doGet() {
+  return ContentService.createTextOutput('Missioni email attivo, versione ' + VERSIONE);
+}
 
 function doPost(e) {
   try {
